@@ -3,8 +3,8 @@ name = "laravel-rust-camt"
 description = "Rust port of genkgo/camt: parse ISO 20022 CAMT bank-to-customer XML messages into statements, reports, notifications, entries, and transaction details. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-camt"
 readme = "README.md"
-keywords = ["laravel", "camt", "genkgo"]
-categories = ["web-programming"]
+keywords = ["laravel", "camt", "iso20022", "genkgo", "banking"]
+categories = ["web-programming", "finance"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,14 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust.workspace = true
+laravel-rust-camt-core = { version = "0.1.0", path = "../laravel-rust-camt-core" }
+tokio = { version = "1", features = ["rt"] }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [lints]
 workspace = true

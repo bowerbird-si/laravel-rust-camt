@@ -56,12 +56,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/docs
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-camt` | none | — | — | 1.99 |
+| `laravel-rust-camt` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-camt-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-19 tests · 59 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
+22 tests · 59 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

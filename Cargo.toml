@@ -13,8 +13,7 @@ homepage = "https://oss.bowerbird.si/camt/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-# Added to adapter crate in PR 2:
-# laravel-rust = { version = "0.3", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 quick-xml = { version = "0.41", default-features = false }
 thiserror = "2"
 
