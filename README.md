@@ -1,13 +1,12 @@
 # laravel-rust-camt
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-camt/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-camt/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2059%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-camt/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-camt/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/camt/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2059%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Rust port of [`genkgo/camt`](https://github.com/genkgo/camt): parse ISO 20022 CAMT bank-to-customer XML messages into statements, reports, notifications, entries, and transaction details.
+Rust port of [`genkgo/camt`](https://github.com/genkgo/camt): parse ISO 20022 CAMT bank-to-customer XML messages (`camt.052`, `camt.053`, and `camt.054`) into statements, reports, notifications, entries, and transaction details.
 
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
+It matches the behaviour of `genkgo/camt` 2.11.0 on Laravel for Rust, verified against PHP-generated parity fixtures, with exact `i128` minor-unit money, built-in ISO 13616 IBAN validation, XXE/DTD rejection, and configurable parser limits.
 
 **Status:** in development, not released yet.
 
@@ -19,15 +18,68 @@ laravel-rust-camt = { git = "https://github.com/bowerbird-si/laravel-rust-camt" 
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel_rust_camt::{CamtError, Config, Reader};
 
-fn main() {
-    println!("laravel-rust-camt {}", laravel_rust_camt::version());
+fn main() -> Result<(), CamtError> {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>MSG-EXAMPLE-001</MsgId>
+      <CreDtTm>2026-06-15T18:00:00+00:00</CreDtTm>
+    </GrpHdr>
+    <Stmt>
+      <Id>STMT-EXAMPLE-001</Id>
+      <CreDtTm>2026-06-15T18:00:00+00:00</CreDtTm>
+      <Acct>
+        <Id>
+          <Othr><Id>EXAMPLE-ACCT-001</Id></Othr>
+        </Id>
+      </Acct>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">1000.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2026-06-14</Dt></Dt>
+      </Bal>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">1125.50</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2026-06-15</Dt></Dt>
+      </Bal>
+      <Ntry>
+        <Amt Ccy="EUR">125.50</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-06-15</Dt></BookgDt>
+        <ValDt><Dt>2026-06-15</Dt></ValDt>
+        <BkTxCd><Prtry><Cd>NTRF</Cd><Issr>EXAMPLE</Issr></Prtry></BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><EndToEndId>E2E-EXAMPLE-001</EndToEndId></Refs>
+            <RltdPties><Dbtr><Nm>Jane Van Placeholder</Nm></Dbtr></RltdPties>
+            <RmtInf><Ustrd>Invoice EX-2026-001</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>"#;
+
+    let mut reader = Reader::new(Config::default());
+    let message = reader.read_string(xml)?;
+
+    for item in message.entries() {
+        let entry = item.entry();
+        println!("{} entry #{}: {}", item.record().id, entry.index, entry.amount);
+    }
+
+    Ok(())
 }
 ```
 
-The same program is [`crates/laravel-rust-camt/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/crates/laravel-rust-camt/examples/quickstart.rs);
-CI builds and runs it.
+The same program is [`crates/laravel-rust-camt/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/crates/laravel-rust-camt/examples/quickstart.rs); CI builds and runs it.
 
 ## PHP parity
 
@@ -45,11 +97,23 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- **Structural schema validation (`config.xsd_validation`):** PHP `genkgo/camt` validates documents with libxml2 against bundled ISO 20022 XSD files. `laravel-rust-camt` runs pure-Rust structural validation covering namespaces, root containers, required elements, cardinalities, and value formats for all 12 supported CAMT versions without shipping ISO XSD files or linking C libxml2. Exotic XSD facet checks outside the core schema rules may differ. Call `Config::disable_xsd_validation()` to skip schema validation, matching PHP.
+- **Exact decimal money:** Replaces `moneyphp/money` with `Money` backed by `i128` minor units and ISO 4217 currency subunit scales (0, 2, 3, or 4 decimal places). Debit (`DBIT`) sign negation uses exact decimal sign flipping rather than floating-point multiplication, avoiding precision loss on large amounts.
+- **Built-in IBAN validation:** Replaces `jschaedl/iban-validation` with an ISO 13616 validator covering all 89 registered countries (length, BBAN structure, and mod-97 checksum).
+- **Untrusted XML hardening:** Rejects every `<!DOCTYPE ...>` declaration and non-predefined XML entity reference, and enforces configurable `ParserLimits` on XML bytes, element depth, element count, text length, records, balances, entries, transaction details, and charges.
+- **Laravel integration:** Provides `CamtServiceProvider`, `CamtConfig` (with `CAMT_*` environment overrides), thread-safe `CamtParser`, and async `parse_upload` running file I/O on Tokio's blocking pool.
+
+See [Migrating from PHP](https://oss.bowerbird.si/camt/docs/migrating-from-php/) for before/after examples and the full API mapping.
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/docs/index.md).
+Add the Laravel adapter (which re-exports the core types) or depend directly on `laravel-rust-camt-core` if you do not use Laravel for Rust:
+
+```sh
+cargo add --git https://github.com/bowerbird-si/laravel-rust-camt laravel-rust-camt
+```
+
+Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfig` and `CamtParser`. See the [getting started guide](https://oss.bowerbird.si/camt/docs/getting-started/) and [configuration reference](https://oss.bowerbird.si/camt/docs/reference/).
 
 ## Compatibility
 
@@ -68,6 +132,8 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-camt/blob/main/docs
 ## Related packages
 
 - [`laravel-go-camt`](https://github.com/bowerbird-si/laravel-go-camt): the Go version of this package.
+- [`laravel-rust-coda`](https://github.com/bowerbird-si/laravel-rust-coda): parse Belgian CODA bank statement files.
+- [`laravel-rust-sepa-xml`](https://github.com/bowerbird-si/laravel-rust-sepa-xml): generate ISO 20022 SEPA XML payment initiation files.
 <!-- /kit:related -->
 
 ## Contributing

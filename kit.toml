@@ -19,13 +19,17 @@ trust_line = false              # the maintainers' decision; shows the trust lin
 used_in_bowerbird = false       # true only when Bowerbird runs it
 
 [readme]
-listed = false                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
+listed = true                   # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 
-# [[readme.related]]
-# package = "oxblade-icons"
-# why = "Icon components for oxblade templates"
+[[readme.related]]
+package = "laravel-rust-coda"
+why = "Parse Belgian CODA bank statement files"
+
+[[readme.related]]
+package = "laravel-rust-sepa-xml"
+why = "Generate ISO 20022 SEPA XML payment initiation files"
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI

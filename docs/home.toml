@@ -1,0 +1,89 @@
+tagline = "Rust port of genkgo/camt for parsing ISO 20022 CAMT bank statements, reports, and notifications."
+lead = "Parse camt.052 account reports, camt.053 statements, and camt.054 debit/credit notifications across all 12 versions supported by genkgo/camt 2.11.0, with exact integer money, built-in ISO 13616 IBAN validation, XXE rejection, and a Laravel for Rust adapter."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-camt laravel-rust-camt"
+
+[[feature]]
+title = "All 12 CAMT versions"
+text = "Decodes camt.052 (v01, v02, v04, v06, v08), camt.053 (v02, v03, v04, v08), and camt.054 (v02, v04, v08) by XML namespace."
+
+[[feature]]
+title = "Exact decimal money"
+text = "Represents amounts in signed i128 minor units across all 179 ISO 4217 currencies with zero floating-point arithmetic."
+
+[[feature]]
+title = "Built-in IBAN validation"
+text = "Validates and normalises IBANs against the 89-country ISO 13616 registry, BBAN structures, and mod-97 checksums."
+
+[[feature]]
+title = "Hardened XML parsing"
+text = "Rejects DOCTYPE and custom entities to block XXE and entity bombs, and enforces configurable ParserLimits on size, depth, and counts."
+
+[[feature]]
+title = "Pure-Rust schema checks"
+text = "Validates ISO 20022 namespaces, root containers, required elements, cardinalities, and formats without libxml2 or bundled XSD files."
+
+[[feature]]
+title = "Laravel upload adapter"
+text = "CamtServiceProvider, CamtConfig with CAMT_* env overrides, thread-safe CamtParser, and blocking-pool parse_upload."
+
+[[example]]
+title = "Parse a camt.053 bank statement"
+lang = "rust"
+code = """
+use laravel_rust_camt::{CamtError, Config, Reader};
+
+fn parse(xml: &str) -> Result<(), CamtError> {
+    let mut reader = Reader::new(Config::default());
+    let message = reader.read_string(xml)?;
+
+    for item in message.entries() {
+        let entry = item.entry();
+        println!("{} #{}: {}", item.record().id, entry.index, entry.amount);
+    }
+    Ok(())
+}
+"""
+
+[[example]]
+title = "Handle a Laravel XML upload"
+lang = "rust"
+code = """
+use laravel::{
+    container::Inject,
+    http::{StatusCode, UploadedFile},
+    validation::{Valid, Validate},
+};
+use laravel_rust_camt::{CamtError, CamtParser, parse_upload};
+
+#[derive(serde::Deserialize, Validate)]
+#[validate(anyone)]
+struct ImportForm {
+    #[validate(required)]
+    statement: UploadedFile,
+}
+
+async fn import(parser: Inject<CamtParser>, Valid(form): Valid<ImportForm>) -> StatusCode {
+    match parse_upload(&parser, &form.statement).await {
+        Ok(_message) => StatusCode::OK,
+        Err(CamtError::LimitExceeded { .. }) => StatusCode::PAYLOAD_TOO_LARGE,
+        Err(_) => StatusCode::UNPROCESSABLE_ENTITY,
+    }
+}
+"""
+
+[[example]]
+title = "Restrict formats and parser limits"
+lang = "rust"
+code = """
+use laravel_rust_camt::{Config, MessageFormat, ParserLimits, Reader};
+
+let config = Config::empty()
+    .with_message_format(MessageFormat::Camt053V02)
+    .with_message_format(MessageFormat::Camt053V08)
+    .with_limits(
+        ParserLimits::new()
+            .with_max_xml_bytes(4 * 1024 * 1024)
+            .with_max_total_entries(25_000),
+    );
+let mut reader = Reader::new(config);
+"""
