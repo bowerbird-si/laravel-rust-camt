@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-camt-conformance",
+    "description": "The PHP oracle for laravel-rust-camt's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "genkgo/camt": "2.11.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
