@@ -1,0 +1,143 @@
+{
+  "group": "utilities",
+  "cases": [
+    {
+      "id": "iban-valid-be",
+      "fn": "iban.parse",
+      "iban": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}"
+    },
+    {
+      "id": "iban-valid-nl-spaced-lowercase",
+      "fn": "iban.parse",
+      "iban": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000:spaced_lower}}",
+      "equals": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000:spaced}}"
+    },
+    {
+      "id": "iban-equals-false",
+      "fn": "iban.parse",
+      "iban": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+      "equals": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000}}"
+    },
+    {
+      "id": "iban-invalid-checksum-00",
+      "fn": "iban.parse",
+      "iban": "BE00000000000000"
+    },
+    {
+      "id": "iban-invalid-unknown-country",
+      "fn": "iban.parse",
+      "iban": "XX00000000000000"
+    },
+    {
+      "id": "iban-invalid-short",
+      "fn": "iban.parse",
+      "iban": "BE00"
+    },
+    {
+      "id": "money-eur-credit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "27.50",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-debit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "27.50",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-eur-no-indicator",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "27.50",
+      "indicator": null
+    },
+    {
+      "id": "money-eur-zero-debit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "0.00",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-eur-five-decimals-half-up",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "12.34500",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-half-up-odd-debit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "12.335",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-jpy-zero-subunits",
+      "fn": "money.create",
+      "currency": "JPY",
+      "amount": "27",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-kwd-three-subunits",
+      "fn": "money.create",
+      "currency": "KWD",
+      "amount": "1.234",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-clf-four-subunits",
+      "fn": "money.create",
+      "currency": "CLF",
+      "amount": "1.2345",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-unknown-currency",
+      "fn": "money.create",
+      "currency": "ZZZ",
+      "amount": "10.00",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "date-iso-date",
+      "fn": "date.decode",
+      "value": "2026-06-15"
+    },
+    {
+      "id": "date-iso-datetime-utc",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:30:45Z"
+    },
+    {
+      "id": "date-iso-datetime-offset",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:30:45+02:00"
+    },
+    {
+      "id": "date-iso-datetime-fractional",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:30:45.123+00:00"
+    },
+    {
+      "id": "date-from-format",
+      "fn": "date.decode",
+      "format": "!Y-m-d",
+      "value": "2026-06-15"
+    },
+    {
+      "id": "date-empty-error",
+      "fn": "date.decode",
+      "value": ""
+    },
+    {
+      "id": "date-invalid-error",
+      "fn": "date.decode",
+      "value": "not-a-date"
+    }
+  ]
+}

@@ -5,14 +5,14 @@ schema = 1
 [upstream]
 package = "genkgo/camt"
 version = "2.11.0"
-commit = "96ffa7613d0d79d19de3c45b9017c5958527f5df"     # the full commit SHA of that release
+commit = "96ffa7613d0d79d19de3c45b9017c5958527f5df"
 license = "MIT"
 url = "https://github.com/genkgo/camt"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
 "genkgo/camt" = "2.11.0"
@@ -23,19 +23,428 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 59
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# --- Configuration and Reader ---
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of genkgo/camt"
-status = "planned"
+id = "config.default"
+upstream = "Config::getDefault() registers all 12 built-in CAMT message formats with schema validation enabled"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "conformance/cases/config_and_reader.json#config-default-formats",
+]
+
+[[ability]]
+id = "config.custom_formats"
+upstream = "Config::addMessageFormat() and Config::getMessageFormats() custom format selection"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "conformance/cases/config_and_reader.json#config-custom-formats-accept",
+  "conformance/cases/config_and_reader.json#config-custom-formats-reject",
+]
+
+[[ability]]
+id = "config.xsd_validation"
+upstream = "Config::disableXsdValidation() / Config::getXsdValidation() and XSD validation on decode"
+status = "diverged"
+core = true
+reason = "Uses pure-Rust structural ISO 20022 validation covering namespaces, root containers, required elements, cardinalities, and value formats for all 12 supported CAMT versions rather than shipping ISO-copyrighted XSD files or linking libxml2; exotic XSD facet checks outside the core schema rules may differ."
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "conformance/cases/config_and_reader.json#config-disable-xsd",
+  "conformance/cases/config_and_reader.json#reader-xsd-invalid-rejected",
+  "conformance/cases/config_and_reader.json#reader-xsd-disabled-lenient",
+]
+
+[[ability]]
+id = "reader.read_string"
+upstream = "Reader::readString() parses CAMT XML strings and dispatches by root xmlns"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-minimal",
+]
+
+[[ability]]
+id = "reader.read_file"
+upstream = "Reader::readFile() reads and parses a CAMT XML file or errors when missing"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "conformance/cases/config_and_reader.json#reader-valid-file",
+  "conformance/cases/config_and_reader.json#reader-missing-file",
+]
+
+[[ability]]
+id = "reader.message_format"
+upstream = "Reader::getMessageFormat() exposes detected MessageFormat metadata (xml_ns, msg_id, name)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "conformance/cases/config_and_reader.json#config-custom-formats-accept",
+]
+
+[[ability]]
+id = "reader.errors"
+upstream = "Reader rejects empty documents, malformed XML, unsupported xmlns, and invalid IBANs"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "crates/laravel-rust-camt-core/tests/security.rs::rejects_xxe_external_entity_doctype",
+  "conformance/cases/config_and_reader.json#reader-empty-document",
+  "conformance/cases/config_and_reader.json#reader-malformed-xml",
+  "conformance/cases/config_and_reader.json#reader-unknown-xmlns",
+  "conformance/cases/config_and_reader.json#reader-invalid-iban-rejected",
+]
+
+# --- Supported Message Formats ---
+
+[[ability]]
+id = "camt052.v01"
+upstream = "Camt052\\MessageFormat\\V01 (camt.052.001.01, BkToCstmrAcctRptV01)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v01-bban",
+  "conformance/cases/camt052.json#camt052-v01-upic-and-proprietary",
+]
+
+[[ability]]
+id = "camt052.v02"
+upstream = "Camt052\\MessageFormat\\V02 (camt.052.001.02, BankToCustomerAccountReportV02)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v02-iban-and-name",
+  "conformance/cases/camt052.json#camt052-v02-other-account",
+]
+
+[[ability]]
+id = "camt052.v04"
+upstream = "Camt052\\MessageFormat\\V04 (camt.052.001.04, BankToCustomerAccountReportV04)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v04-metadata",
+]
+
+[[ability]]
+id = "camt052.v06"
+upstream = "Camt052\\MessageFormat\\V06 (camt.052.001.06, BankToCustomerAccountReportV06)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v06-zero-amount",
+]
+
+[[ability]]
+id = "camt052.v08"
+upstream = "Camt052\\MessageFormat\\V08 (camt.052.001.08, BankToCustomerAccountReportV08)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v08-basic",
+]
+
+[[ability]]
+id = "camt053.v02"
+upstream = "Camt053\\MessageFormat\\V02 (camt.053.001.02, BankToCustomerStatementV02)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-minimal",
+  "conformance/cases/camt053.json#camt053-v02-iban-and-name",
+]
+
+[[ability]]
+id = "camt053.v03"
+upstream = "Camt053\\MessageFormat\\V03 (camt.053.001.03, BankToCustomerStatementV03)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v03-basic",
+]
+
+[[ability]]
+id = "camt053.v04"
+upstream = "Camt053\\MessageFormat\\V04 (camt.053.001.04, BankToCustomerStatementV04)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v04-charges-and-tx-amount",
+]
+
+[[ability]]
+id = "camt053.v08"
+upstream = "Camt053\\MessageFormat\\V08 (camt.053.001.08, BankToCustomerStatementV08)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v08-basic",
+]
+
+[[ability]]
+id = "camt054.v02"
+upstream = "Camt054\\MessageFormat\\V02 (camt.054.001.02, BankToCustomerDebitCreditNotificationV02)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
+  "conformance/cases/camt054.json#camt054-v02-basic",
+]
+
+[[ability]]
+id = "camt054.v04"
+upstream = "Camt054\\MessageFormat\\V04 (camt.054.001.04, BankToCustomerDebitCreditNotificationV04)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
+  "conformance/cases/camt054.json#camt054-v04-original-business-query",
+]
+
+[[ability]]
+id = "camt054.v08"
+upstream = "Camt054\\MessageFormat\\V08 (camt.054.001.08, BankToCustomerDebitCreditNotificationV08)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
+  "conformance/cases/camt054.json#camt054-v08-with-uetr-and-pagination",
+  "conformance/cases/camt054.json#camt054-v08-no-ntfctn-credttm",
+]
+
+# --- Group Header, Records, Accounts, Balances ---
+
+[[ability]]
+id = "message.group_header"
+upstream = "DTO\\GroupHeader (MsgId, CreDtTm, AddtlInf, MsgPgntn, MsgRcpt with Address, ContactDetails, OrganisationIdentification)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-group-header",
+  "conformance/cases/camt053.json#camt053-v02-org-id-legacy-fields",
+]
+
+[[ability]]
+id = "camt054.original_business_query"
+upstream = "Camt054\\DTO\\V04\\GroupHeader and OriginalBusinessQuery (OrgnlBizQry)"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
+  "conformance/cases/camt054.json#camt054-v04-original-business-query",
+  "conformance/cases/camt054.json#camt054-v08-with-uetr-and-pagination",
+]
+
+[[ability]]
+id = "message.records_and_entry_iterator"
+upstream = "DTO\\Message::getRecords(), multi-record messages, and Message::getEntries() / Iterator\\EntryIterator"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-multi-statement",
+]
+
+[[ability]]
+id = "record.metadata"
+upstream = "DTO\\Record metadata (Id, CreDtTm, ElctrncSeqNb, LglSeqNb, CpyDplctInd, FrToDt, pagination, additional info)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt052.json#camt052-v04-metadata",
+  "conformance/cases/camt053.json#camt053-v02-full-group-header",
+  "conformance/cases/camt054.json#camt054-v08-no-ntfctn-credttm",
+]
+
+[[ability]]
+id = "account.iban"
+upstream = "Iban validation/normalisation/equals and DTO\\IbanAccount (IBAN + optional Nm)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/utilities.json#iban-valid-be",
+  "conformance/cases/utilities.json#iban-valid-nl-spaced-lowercase",
+  "conformance/cases/utilities.json#iban-invalid-checksum-00",
+  "conformance/cases/camt053.json#camt053-v02-iban-and-name",
+]
+
+[[ability]]
+id = "account.other_types"
+upstream = "DTO\\OtherAccount, DTO\\BBANAccount, DTO\\UPICAccount, and DTO\\ProprietaryAccount"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt052.json#camt052-v01-bban",
+  "conformance/cases/camt052.json#camt052-v01-upic-and-proprietary",
+  "conformance/cases/camt052.json#camt052-v02-other-account",
+  "conformance/cases/camt052.json#camt052-v02-related-party-account-variants",
+]
+
+[[ability]]
+id = "record.balances"
+upstream = "DTO\\Balance across all 9 balance types (OPBD/PRCD, OPAV, CLBD, CLAV, FWAV, INFO, ITBD, ITAV, XPCD) with Dt/DtTm"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-all-balance-types",
+]
+
+# --- Money and Dates ---
+
+[[ability]]
+id = "money.factory"
+upstream = "Util\\MoneyFactory exact decimal money parsing, ISO 4217 currency subunits, CRDT/DBIT sign handling"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
+  "crates/laravel-rust-camt-core/tests/security.rs::exact_decimal_money_preserves_precision_beyond_f64",
+  "conformance/cases/utilities.json#money-eur-credit",
+  "conformance/cases/utilities.json#money-eur-debit",
+  "conformance/cases/utilities.json#money-eur-five-decimals-half-up",
+  "conformance/cases/utilities.json#money-jpy-zero-subunits",
+  "conformance/cases/utilities.json#money-kwd-three-subunits",
+  "conformance/cases/utilities.json#money-clf-four-subunits",
+  "conformance/cases/utilities.json#money-unknown-currency",
+]
+
+[[ability]]
+id = "date.decoder"
+upstream = "Decoder\\Date ISO 8601 date/datetime decoding and Date::fromFormat()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
+  "conformance/cases/utilities.json#date-iso-date",
+  "conformance/cases/utilities.json#date-iso-datetime-utc",
+  "conformance/cases/utilities.json#date-iso-datetime-offset",
+  "conformance/cases/utilities.json#date-iso-datetime-fractional",
+  "conformance/cases/utilities.json#date-from-format",
+  "conformance/cases/utilities.json#date-empty-error",
+  "conformance/cases/utilities.json#date-invalid-error",
+]
+
+# --- Entries and Transaction Details ---
+
+[[ability]]
+id = "entry.core_fields"
+upstream = "DTO\\Entry fields (index, amount, BookgDt, ValDt, RvslInd, NtryRef, AcctSvcrRef, Sts v02-v08, batchPaymentId, AddtlNtryInf)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt053.json#camt053-v08-basic",
+]
+
+[[ability]]
+id = "entry.bank_transaction_code"
+upstream = "DTO\\BankTransactionCode (Domn + Fmly + SubFmlyCd and Prtry + Issr) on Entry and EntryTransactionDetail"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+]
+
+[[ability]]
+id = "entry.charges"
+upstream = "DTO\\Charges and DTO\\ChargesRecord (TtlChrgsAndTaxAmt, Rcrd) on Entry and EntryTransactionDetail"
+status = "covered"
+core = false
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v04-charges-and-tx-amount",
+]
+
+[[ability]]
+id = "tx_detail.references"
+upstream = "DTO\\Reference (all 14 ISO 20022 reference fields including UETR) and ProprietaryReference"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt053.json#camt053-v03-basic",
+  "conformance/cases/camt053.json#camt053-v08-basic",
+]
+
+[[ability]]
+id = "tx_detail.related_parties"
+upstream = "DTO\\RelatedParty (Creditor, Debtor, UltimateCreditor, UltimateDebtor, v08 Pty/Agt.FinInstnId, Address, OrgId/PrvtId, Account)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt052.json#camt052-v08-basic",
+  "conformance/cases/camt053.json#camt053-v08-basic",
+]
+
+[[ability]]
+id = "tx_detail.related_agents"
+upstream = "DTO\\RelatedAgent (CreditorAgent, DebtorAgent, BIC and BICFI)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt053.json#camt053-v04-charges-and-tx-amount",
+  "conformance/cases/camt054.json#camt054-v04-original-business-query",
+]
+
+[[ability]]
+id = "tx_detail.remittance_information"
+upstream = "DTO\\RemittanceInformation (Ustrd, Strd, CdtrRefInf, legacy message and creditorReferenceInformation rules)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt053.json#camt053-v02-remittance-structured-only",
+]
+
+[[ability]]
+id = "tx_detail.amounts_dates_return_info"
+upstream = "DTO\\EntryTransactionDetail (Amt, AmtDtls.TxAmt.Amt, CdtDbtInd, RelatedDates, ReturnInformation, AdditionalTransactionInformation)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
+  "conformance/cases/camt053.json#camt053-v04-charges-and-tx-amount",
+]

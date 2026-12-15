@@ -1,0 +1,435 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "genkgo/camt": "2.11.0",
+            "jschaedl/iban-validation": "v3.1.0",
+            "moneyphp/money": "v4.10.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/options-resolver": "v8.2.0"
+        }
+    },
+    "group": "camt054",
+    "cases": [
+        {
+            "id": "camt054-v02-basic",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.02",
+                        "msg_id": "camt.054.001.02",
+                        "name": "BankToCustomerDebitCreditNotificationV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-V02",
+                        "created_on": "2026-06-15T14:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": {
+                            "name": "Example Notification Recipient",
+                            "address": null,
+                            "country_of_residence": null,
+                            "contact_details": null,
+                            "identification": null
+                        },
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "NTF-054-V02",
+                            "created_on": "2026-06-15T14:00:00+00:00",
+                            "account": {
+                                "kind": "iban",
+                                "identification": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "iban": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "name": "Example Notify Account"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": "V02 notification note",
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "4500",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": "2026-06-15T00:00:00+00:00",
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "NTF-CR",
+                                            "issuer": "EXAMPLE"
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-054-V02",
+                                                "uuid_end_to_end_reference": null,
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Jane Van Placeholder",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": {
+                                                        "kind": "other",
+                                                        "identification": "EX-054-DBTR",
+                                                        "scheme_name": null,
+                                                        "issuer": null
+                                                    }
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": {
+                                                "message": "Instant notification payment",
+                                                "creditor_reference_information": null,
+                                                "unstructured_blocks": [
+                                                    "Instant notification payment"
+                                                ],
+                                                "structured_blocks": []
+                                            },
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "NTF-054-V02"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt054-v04-original-business-query",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.04",
+                        "msg_id": "camt.054.001.04",
+                        "name": "BankToCustomerDebitCreditNotificationV04"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-V04",
+                        "created_on": "2026-06-15T14:15:00+00:00",
+                        "additional_information": "V04 header info",
+                        "message_recipient": {
+                            "name": "Example V04 Recipient",
+                            "address": null,
+                            "country_of_residence": null,
+                            "contact_details": null,
+                            "identification": null
+                        },
+                        "pagination": {
+                            "page_number": "1",
+                            "last_page": true
+                        },
+                        "original_business_query": {
+                            "message_id": "QRY-MSG-001",
+                            "message_name_id": "camt.060.001.03",
+                            "created_on": "2026-06-15T14:10:00+00:00"
+                        }
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "NTF-054-V04",
+                            "created_on": "2026-06-15T14:15:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-054-V04",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "-19995",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "DBIT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "NTF-V04",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "DBIT",
+                                            "reference": null,
+                                            "related_parties": [],
+                                            "related_agents": [
+                                                {
+                                                    "role": "creditor_agent",
+                                                    "name": "Example V04 Agent",
+                                                    "bic": "TESTBEB0XXX"
+                                                }
+                                            ],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": {
+                                                "amount": "-19995",
+                                                "currency": "EUR"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "NTF-054-V04"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt054-v08-with-uetr-and-pagination",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.08",
+                        "msg_id": "camt.054.001.08",
+                        "name": "BankToCustomerDebitCreditNotificationV08"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-V08",
+                        "created_on": "2026-06-15T15:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": {
+                            "message_id": "QRY-MSG-008",
+                            "message_name_id": "camt.060.001.05",
+                            "created_on": "2026-06-15T14:55:00+00:00"
+                        }
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "NTF-054-V08",
+                            "created_on": "2026-06-15T15:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-054-V08",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": {
+                                "page_number": "1",
+                                "last_page": true
+                            },
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "64000",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "NTF-V08",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-054-V08",
+                                                "uuid_end_to_end_reference": "00000000-0000-4000-8000-000000000003",
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Example FI Debtor",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": {
+                                                "amount": "64000",
+                                                "currency": "EUR"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "NTF-054-V08"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt054-v08-no-ntfctn-credttm",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.08",
+                        "msg_id": "camt.054.001.08",
+                        "name": "BankToCustomerDebitCreditNotificationV08"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-V08-NOCRE",
+                        "created_on": "2026-06-15T15:10:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "NTF-054-V08-NOCRE",
+                            "created_on": null,
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-054-NOCRE",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": {
+                                "page_number": "1",
+                                "last_page": true
+                            },
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": []
+                        }
+                    ],
+                    "entry_iterator_count": 0,
+                    "entry_iterator_record_ids": []
+                }
+            }
+        }
+    ]
+}

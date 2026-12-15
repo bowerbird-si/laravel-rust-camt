@@ -1,0 +1,206 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "genkgo/camt": "2.11.0",
+            "jschaedl/iban-validation": "v3.1.0",
+            "moneyphp/money": "v4.10.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/options-resolver": "v8.2.0"
+        }
+    },
+    "group": "utilities",
+    "cases": [
+        {
+            "id": "iban-valid-be",
+            "out": {
+                "ok": true,
+                "normalized": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}"
+            }
+        },
+        {
+            "id": "iban-valid-nl-spaced-lowercase",
+            "out": {
+                "ok": true,
+                "normalized": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000}}",
+                "equals": true
+            }
+        },
+        {
+            "id": "iban-equals-false",
+            "out": {
+                "ok": true,
+                "normalized": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                "equals": false
+            }
+        },
+        {
+            "id": "iban-invalid-checksum-00",
+            "out": {
+                "ok": false,
+                "error_class": "InvalidArgumentException"
+            }
+        },
+        {
+            "id": "iban-invalid-unknown-country",
+            "out": {
+                "ok": false,
+                "error_class": "InvalidArgumentException"
+            }
+        },
+        {
+            "id": "iban-invalid-short",
+            "out": {
+                "ok": false,
+                "error_class": "InvalidArgumentException"
+            }
+        },
+        {
+            "id": "money-eur-credit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "2750",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-debit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "-2750",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-no-indicator",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "2750",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-zero-debit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "0",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-five-decimals-half-up",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "1235",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-half-up-odd-debit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "-1234",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-jpy-zero-subunits",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "-27",
+                    "currency": "JPY"
+                }
+            }
+        },
+        {
+            "id": "money-kwd-three-subunits",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "1234",
+                    "currency": "KWD"
+                }
+            }
+        },
+        {
+            "id": "money-clf-four-subunits",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "12345",
+                    "currency": "CLF"
+                }
+            }
+        },
+        {
+            "id": "money-unknown-currency",
+            "out": {
+                "ok": false,
+                "error_class": "Money\\Exception\\UnknownCurrencyException"
+            }
+        },
+        {
+            "id": "date-iso-date",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-iso-datetime-utc",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+00:00"
+            }
+        },
+        {
+            "id": "date-iso-datetime-offset",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+02:00"
+            }
+        },
+        {
+            "id": "date-iso-datetime-fractional",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+00:00"
+            }
+        },
+        {
+            "id": "date-from-format",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-empty-error",
+            "out": {
+                "ok": false,
+                "error_class": "Genkgo\\Camt\\Exception\\InvalidMessageException"
+            }
+        },
+        {
+            "id": "date-invalid-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        }
+    ]
+}

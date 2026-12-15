@@ -1,0 +1,801 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "genkgo/camt": "2.11.0",
+            "jschaedl/iban-validation": "v3.1.0",
+            "moneyphp/money": "v4.10.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/options-resolver": "v8.2.0"
+        }
+    },
+    "group": "camt052",
+    "cases": [
+        {
+            "id": "camt052-v01-bban",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.01",
+                        "msg_id": "camt.052.001.01",
+                        "name": "BankToCustomerAccountReportV01"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V01",
+                        "created_on": "2026-06-15T08:30:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V01",
+                            "created_on": "2026-06-15T08:30:00+00:00",
+                            "account": {
+                                "kind": "bban",
+                                "identification": "000000000000",
+                                "bban": "000000000000"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "15025",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": "2026-06-15T00:00:00+00:00",
+                                    "value_date": "2026-06-15T00:00:00+00:00",
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "EX-TX",
+                                            "issuer": "EXAMPLE"
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-V01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt052-v01-upic-and-proprietary",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.01",
+                        "msg_id": "camt.052.001.01",
+                        "name": "BankToCustomerAccountReportV01"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V01-ACCTS",
+                        "created_on": "2026-06-15T08:35:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V01-UPIC",
+                            "created_on": "2026-06-15T08:35:00+00:00",
+                            "account": {
+                                "kind": "upic",
+                                "identification": "00000000",
+                                "upic": "00000000"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "-4200",
+                                        "currency": "USD"
+                                    },
+                                    "credit_debit_indicator": "DBIT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "EX-DEBIT",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        },
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V01-PRTRY",
+                            "created_on": "2026-06-15T08:35:00+00:00",
+                            "account": {
+                                "kind": "proprietary",
+                                "identification": "PRTRY-ACCT-002",
+                                "id": "PRTRY-ACCT-002"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": []
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-V01-UPIC"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt052-v02-iban-and-name",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.02",
+                        "msg_id": "camt.052.001.02",
+                        "name": "BankToCustomerAccountReportV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V02",
+                        "created_on": "2026-06-15T09:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V02",
+                            "created_on": "2026-06-15T09:00:00+00:00",
+                            "account": {
+                                "kind": "iban",
+                                "identification": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "iban": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "name": "Example Operating Account"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": "Daily intraday report",
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "50000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                },
+                                {
+                                    "type": "closing",
+                                    "amount": {
+                                        "amount": "62550",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "12550",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": "2026-06-15T00:00:00+00:00",
+                                    "value_date": "2026-06-15T00:00:00+00:00",
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": {
+                                            "code": "PMNT",
+                                            "family": {
+                                                "code": "RCDT",
+                                                "sub_family_code": "ESCT"
+                                            }
+                                        },
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-052-V02",
+                                                "uuid_end_to_end_reference": null,
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Jane Van Placeholder",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": {
+                                                        "kind": "iban",
+                                                        "identification": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000}}",
+                                                        "iban": "{{SYNTHETIC_VALID_IBAN:NL:XXXX0000000000}}",
+                                                        "name": "Counterparty Account"
+                                                    }
+                                                }
+                                            ],
+                                            "related_agents": [
+                                                {
+                                                    "role": "debtor_agent",
+                                                    "name": "Example NL Bank",
+                                                    "bic": "TESTNLB0XXX"
+                                                }
+                                            ],
+                                            "remittance_information": {
+                                                "message": "Invoice EX-2026-001",
+                                                "creditor_reference_information": null,
+                                                "unstructured_blocks": [
+                                                    "Invoice EX-2026-001"
+                                                ],
+                                                "structured_blocks": []
+                                            },
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-V02"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt052-v02-other-account",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.02",
+                        "msg_id": "camt.052.001.02",
+                        "name": "BankToCustomerAccountReportV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V02-OTHR",
+                        "created_on": "2026-06-15T09:15:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V02-OTHR",
+                            "created_on": "2026-06-15T09:15:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCT-002",
+                                "scheme_name": "BBAN",
+                                "issuer": "EXAMPLE-BANK"
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": []
+                        }
+                    ],
+                    "entry_iterator_count": 0,
+                    "entry_iterator_record_ids": []
+                }
+            }
+        },
+        {
+            "id": "camt052-v04-metadata",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.04",
+                        "msg_id": "camt.052.001.04",
+                        "name": "BankToCustomerAccountReportV04"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V04",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": {
+                            "page_number": "1",
+                            "last_page": true
+                        },
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V04",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCT-004",
+                                "scheme_name": "INTERNAL",
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": "42",
+                            "legal_sequence_number": "7",
+                            "copy_duplicate_indicator": "COPY",
+                            "from_date": "2026-06-15T00:00:00+00:00",
+                            "to_date": "2026-06-15T10:00:00+00:00",
+                            "additional_information": "V04 report metadata",
+                            "balances": [],
+                            "entries": []
+                        }
+                    ],
+                    "entry_iterator_count": 0,
+                    "entry_iterator_record_ids": []
+                }
+            }
+        },
+        {
+            "id": "camt052-v06-zero-amount",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.06",
+                        "msg_id": "camt.052.001.06",
+                        "name": "BankToCustomerAccountReportV06"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V06",
+                        "created_on": "2026-06-15T11:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V06",
+                            "created_on": "2026-06-15T11:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCT-006",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "0",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "DBIT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "ZERO",
+                                            "issuer": "EXAMPLE"
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                },
+                                {
+                                    "index": 1,
+                                    "amount": {
+                                        "amount": "0",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "PDNG",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "ZERO",
+                                            "issuer": "EXAMPLE"
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 2,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-V06",
+                        "RPT-052-V06"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt052-v08-basic",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.08",
+                        "msg_id": "camt.052.001.08",
+                        "name": "BankToCustomerAccountReportV08"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-V08",
+                        "created_on": "2026-06-15T12:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-V08",
+                            "created_on": "2026-06-15T12:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCT-008",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": {
+                                "page_number": "1",
+                                "last_page": false
+                            },
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "25000",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": "2026-06-15T00:00:00+00:00",
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "V08-CR",
+                                            "issuer": "EXAMPLE"
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-052-V08",
+                                                "uuid_end_to_end_reference": "00000000-0000-4000-8000-000000000001",
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "creditor",
+                                                    "name": "Example FI",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                },
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Example Sender Ltd",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                }
+                                            ],
+                                            "related_agents": [
+                                                {
+                                                    "role": "debtor_agent",
+                                                    "name": "Example DE Bank",
+                                                    "bic": "TESTDEB0XXX"
+                                                }
+                                            ],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": {
+                                                "amount": "25000",
+                                                "currency": "EUR"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-V08"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt052-v02-related-party-account-variants",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.02",
+                        "msg_id": "camt.052.001.02",
+                        "name": "BankToCustomerAccountReportV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-052-RP",
+                        "created_on": "2026-06-15T12:15:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "report",
+                            "id": "RPT-052-RP",
+                            "created_on": "2026-06-15T12:15:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-RP",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "1000",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "RP",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": null,
+                                            "related_parties": [
+                                                {
+                                                    "role": "creditor",
+                                                    "name": "UPIC Party",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": {
+                                                        "kind": "upic",
+                                                        "identification": "00000001",
+                                                        "upic": "00000001"
+                                                    }
+                                                },
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "BBAN Party",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": {
+                                                        "kind": "bban",
+                                                        "identification": "000000000001",
+                                                        "bban": "000000000001"
+                                                    }
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        },
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": null,
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Prtry Party",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": {
+                                                        "kind": "proprietary",
+                                                        "identification": "PRTRY-RP-001",
+                                                        "id": "PRTRY-RP-001"
+                                                    }
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "RPT-052-RP"
+                    ]
+                }
+            }
+        }
+    ]
+}

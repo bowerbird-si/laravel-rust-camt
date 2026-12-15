@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr>
+      <MsgId>FUZZ-MSG-01</MsgId>
+      <CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm>
+    </GrpHdr>
+    <Stmt>
+      <Id>FUZZ-STMT-01</Id>
+      <CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm>
+      <Acct><Id><Othr><Id>EXAMPLE-FUZZ-01</Id></Othr></Id></Acct>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp>
+        <Amt Ccy="EUR">100.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Dt><Dt>2026-06-15</Dt></Dt>
+      </Bal>
+      <Ntry>
+        <Amt Ccy="EUR">25.50</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BkTxCd><Prtry><Cd>EX</Cd><Issr>EXAMPLE</Issr></Prtry></BkTxCd>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

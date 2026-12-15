@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,8 +13,11 @@ homepage = "https://oss.bowerbird.si/camt/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-# The framework, when a crate needs it (add `laravel-rust.workspace = true` to that crate):
+# Added to adapter crate in PR 2:
 # laravel-rust = { version = "0.3", default-features = false }
+quick-xml = { version = "0.41", default-features = false }
+thiserror = "2"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"

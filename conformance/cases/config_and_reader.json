@@ -1,0 +1,67 @@
+{
+  "group": "config_and_reader",
+  "cases": [
+    {
+      "id": "config-default-formats",
+      "fn": "config.default"
+    },
+    {
+      "id": "config-disable-xsd",
+      "fn": "config.disable_xsd"
+    },
+    {
+      "id": "config-custom-formats-accept",
+      "fn": "reader.read_string",
+      "formats": ["camt.053.001.02"],
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt><GrpHdr><MsgId>MSG-CUSTOM-01</MsgId><CreDtTm>2026-06-15T09:00:00+00:00</CreDtTm></GrpHdr><Stmt><Id>STMT-CUSTOM-01</Id><CreDtTm>2026-06-15T09:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-ACCT-001</Id></Othr></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-06-15</Dt></Dt></Bal></Stmt></BkToCstmrStmt></Document>"
+    },
+    {
+      "id": "config-custom-formats-reject",
+      "fn": "reader.read_string",
+      "formats": ["camt.053.001.02"],
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.052.001.02\"><BkToCstmrAcctRpt><GrpHdr><MsgId>MSG-REJECT-01</MsgId><CreDtTm>2026-06-15T09:00:00+00:00</CreDtTm></GrpHdr><Rpt><Id>RPT-REJECT-01</Id><CreDtTm>2026-06-15T09:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-ACCT-001</Id></Othr></Id></Acct></Rpt></BkToCstmrAcctRpt></Document>"
+    },
+    {
+      "id": "reader-empty-document",
+      "fn": "reader.read_string",
+      "xml": ""
+    },
+    {
+      "id": "reader-malformed-xml",
+      "fn": "reader.read_string",
+      "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt>"
+    },
+    {
+      "id": "reader-unknown-xmlns",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:example:unknown:camt.999.001.01\"/>"
+    },
+    {
+      "id": "reader-missing-file",
+      "fn": "reader.read_file",
+      "missing": true
+    },
+    {
+      "id": "reader-valid-file",
+      "fn": "reader.read_file",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt><GrpHdr><MsgId>MSG-FILE-01</MsgId><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm></GrpHdr><Stmt><Id>STMT-FILE-01</Id><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-ACCT-FILE</Id></Othr></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">50.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-06-15</Dt></Dt></Bal></Stmt></BkToCstmrStmt></Document>"
+    },
+    {
+      "id": "reader-xsd-invalid-rejected",
+      "fn": "reader.read_string",
+      "xsd_validation": true,
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt><GrpHdr><MsgId>MSG-BAD-XSD</MsgId><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><UnexpectedElement>bad</UnexpectedElement></GrpHdr><Stmt><Id>STMT-BAD-XSD</Id><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-ACCT-001</Id></Othr></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-06-15</Dt></Dt></Bal></Stmt></BkToCstmrStmt></Document>"
+    },
+    {
+      "id": "reader-xsd-disabled-lenient",
+      "fn": "reader.read_string",
+      "xsd_validation": false,
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt><GrpHdr><MsgId>MSG-LENIENT</MsgId><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><UnexpectedElement>ignored</UnexpectedElement></GrpHdr><Stmt><Id>STMT-LENIENT</Id><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-ACCT-001</Id></Othr></Id></Acct></Stmt></BkToCstmrStmt></Document>"
+    },
+    {
+      "id": "reader-invalid-iban-rejected",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.02\"><BkToCstmrStmt><GrpHdr><MsgId>MSG-BAD-IBAN</MsgId><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm></GrpHdr><Stmt><Id>STMT-BAD-IBAN</Id><CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm><Acct><Id><IBAN>BE00000000000000</IBAN></Id></Acct><Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy=\"EUR\">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-06-15</Dt></Dt></Bal></Stmt></BkToCstmrStmt></Document>"
+    }
+  ]
+}

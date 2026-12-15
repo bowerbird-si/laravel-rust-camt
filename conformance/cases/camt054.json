@@ -1,0 +1,25 @@
+{
+  "group": "camt054",
+  "cases": [
+    {
+      "id": "camt054-v02-basic",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.054.001.02\"><BkToCstmrDbtCdtNtfctn><GrpHdr><MsgId>MSG-054-V02</MsgId><CreDtTm>2026-06-15T14:00:00+00:00</CreDtTm><MsgRcpt><Nm>Example Notification Recipient</Nm></MsgRcpt></GrpHdr><Ntfctn><Id>NTF-054-V02</Id><CreDtTm>2026-06-15T14:00:00+00:00</CreDtTm><Acct><Id><IBAN>{{SYNTHETIC_VALID_IBAN:BE:000000000000}}</IBAN></Id><Nm>Example Notify Account</Nm></Acct><Ntry><Amt Ccy=\"EUR\">45.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-06-15</Dt></BookgDt><BkTxCd><Prtry><Cd>NTF-CR</Cd><Issr>EXAMPLE</Issr></Prtry></BkTxCd><NtryDtls><TxDtls><Refs><EndToEndId>E2E-054-V02</EndToEndId></Refs><RltdPties><Dbtr><Nm>Jane Van Placeholder</Nm></Dbtr><DbtrAcct><Id><Othr><Id>EX-054-DBTR</Id></Othr></Id></DbtrAcct></RltdPties><RmtInf><Ustrd>Instant notification payment</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry><AddtlNtfctnInf>V02 notification note</AddtlNtfctnInf></Ntfctn></BkToCstmrDbtCdtNtfctn></Document>"
+    },
+    {
+      "id": "camt054-v04-original-business-query",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.054.001.04\"><BkToCstmrDbtCdtNtfctn><GrpHdr><MsgId>MSG-054-V04</MsgId><CreDtTm>2026-06-15T14:15:00+00:00</CreDtTm><MsgRcpt><Nm>Example V04 Recipient</Nm></MsgRcpt><MsgPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></MsgPgntn><OrgnlBizQry><MsgId>QRY-MSG-001</MsgId><MsgNmId>camt.060.001.03</MsgNmId><CreDtTm>2026-06-15T14:10:00+00:00</CreDtTm></OrgnlBizQry><AddtlInf>V04 header info</AddtlInf></GrpHdr><Ntfctn><Id>NTF-054-V04</Id><CreDtTm>2026-06-15T14:15:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-054-V04</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">199.95</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts><BkTxCd><Prtry><Cd>NTF-V04</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><Amt Ccy=\"EUR\">199.95</Amt><CdtDbtInd>DBIT</CdtDbtInd><RltdAgts><CdtrAgt><FinInstnId><BICFI>TESTBEB0XXX</BICFI><Nm>Example V04 Agent</Nm></FinInstnId></CdtrAgt></RltdAgts></TxDtls></NtryDtls></Ntry></Ntfctn></BkToCstmrDbtCdtNtfctn></Document>"
+    },
+    {
+      "id": "camt054-v08-with-uetr-and-pagination",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.054.001.08\"><BkToCstmrDbtCdtNtfctn><GrpHdr><MsgId>MSG-054-V08</MsgId><CreDtTm>2026-06-15T15:00:00+00:00</CreDtTm><OrgnlBizQry><MsgId>QRY-MSG-008</MsgId><MsgNmId>camt.060.001.05</MsgNmId><CreDtTm>2026-06-15T14:55:00+00:00</CreDtTm></OrgnlBizQry></GrpHdr><Ntfctn><Id>NTF-054-V08</Id><NtfctnPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></NtfctnPgntn><CreDtTm>2026-06-15T15:00:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-054-V08</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">640.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts><BkTxCd><Prtry><Cd>NTF-V08</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><Refs><EndToEndId>E2E-054-V08</EndToEndId><UETR>00000000-0000-4000-8000-000000000003</UETR></Refs><Amt Ccy=\"EUR\">640.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><RltdPties><Dbtr><Agt><FinInstnId><BICFI>TESTNLB0XXX</BICFI><Nm>Example FI Debtor</Nm></FinInstnId></Agt></Dbtr></RltdPties></TxDtls></NtryDtls></Ntry></Ntfctn></BkToCstmrDbtCdtNtfctn></Document>"
+    },
+    {
+      "id": "camt054-v08-no-ntfctn-credttm",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.054.001.08\"><BkToCstmrDbtCdtNtfctn><GrpHdr><MsgId>MSG-054-V08-NOCRE</MsgId><CreDtTm>2026-06-15T15:10:00+00:00</CreDtTm></GrpHdr><Ntfctn><Id>NTF-054-V08-NOCRE</Id><NtfctnPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></NtfctnPgntn><Acct><Id><Othr><Id>EXAMPLE-054-NOCRE</Id></Othr></Id></Acct></Ntfctn></BkToCstmrDbtCdtNtfctn></Document>"
+    }
+  ]
+}

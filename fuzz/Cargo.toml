@@ -1,0 +1,36 @@
+[package]
+name = "laravel-rust-camt-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.99"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-camt-core = { path = "../crates/laravel-rust-camt-core" }
+
+[workspace]
+
+[[bin]]
+name = "parse_camt"
+path = "fuzz_targets/parse_camt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_iban"
+path = "fuzz_targets/parse_iban.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_money_and_date"
+path = "fuzz_targets/parse_money_and_date.rs"
+test = false
+doc = false
+bench = false
