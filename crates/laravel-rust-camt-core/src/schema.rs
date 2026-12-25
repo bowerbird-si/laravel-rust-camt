@@ -2,6 +2,9 @@
 //!
 //! Replaces libxml2 XSD validation in `Genkgo\Camt\Decoder::validate()` without bundling
 //! third-party ISO XSD files or linking C libraries.
+//!
+//! A validation error names the element and the rule. It never repeats a value from the
+//! document: not the currency code, the indicator or the date that failed.
 
 use crate::currency::iso_currency_subunit;
 use crate::datetime::DateDecoder;
@@ -15,7 +18,7 @@ pub(crate) fn validate_document(doc: &XmlElement, format: MessageFormat) -> Resu
     if doc.name != "Document" {
         return Err(CamtError::SchemaValidation(format!(
             "expected root element <Document>, found <{}>",
-            doc.name
+            crate::error::echo(&doc.name)
         )));
     }
 
@@ -42,7 +45,10 @@ fn validate_root(root: &XmlElement, format: MessageFormat) -> Result<(), CamtErr
     check_allowed_children(root, allowed_root_children, root.name.as_str())?;
 
     let grp_hdr = root.child("GrpHdr").ok_or_else(|| {
-        CamtError::SchemaValidation(format!("missing required <GrpHdr> in <{}>", root.name))
+        CamtError::SchemaValidation(format!(
+            "missing required <GrpHdr> in <{}>",
+            crate::error::echo(&root.name)
+        ))
     })?;
     if root.children_named("GrpHdr").count() > 1 {
         return Err(CamtError::SchemaValidation(
@@ -112,9 +118,12 @@ fn validate_group_header(grp_hdr: &XmlElement, format: MessageFormat) -> Result<
 
 fn validate_pagination(pg: &XmlElement, ctx: &str) -> Result<(), CamtError> {
     check_allowed_children(pg, &["PgNb", "LastPgInd"], ctx)?;
+    // Max5NumericText: one to five digits.
     let nb = require_non_empty_text(pg, "PgNb", ctx)?;
-    if !nb.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(CamtError::SchemaValidation(format!("{ctx}.PgNb must be numeric")));
+    if nb.len() > 5 || !nb.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(CamtError::SchemaValidation(format!(
+            "{ctx}.PgNb must be one to five digits"
+        )));
     }
     let last = require_non_empty_text(pg, "LastPgInd", ctx)?;
     if !matches!(last, "true" | "false" | "1" | "0") {
@@ -255,8 +264,9 @@ fn validate_account(acct: &XmlElement, format: MessageFormat, ctx: &str) -> Resu
         .child("Id")
         .ok_or_else(|| CamtError::SchemaValidation(format!("missing required <Id> in {ctx}.<Acct>")))?;
 
+    // AccountIdentification3Choice in camt.052.001.01, AccountIdentification4Choice after it.
     if format == MessageFormat::Camt052V01 {
-        check_allowed_children(id, &["IBAN", "BBAN", "UPIC", "DmstAcct", "PrtryAcct"], "Acct.Id")?;
+        check_allowed_children(id, &["IBAN", "BBAN", "UPIC", "PrtryAcct"], "Acct.Id")?;
     } else {
         check_allowed_children(id, &["IBAN", "Othr"], "Acct.Id")?;
     }
@@ -279,10 +289,16 @@ fn validate_balance(bal: &XmlElement, format: MessageFormat) -> Result<(), CamtE
                 "camt.052 v01 <Bal><Tp> requires <Cd> or <Prtry>".to_owned(),
             ));
         }
-    } else if tp.child("CdOrPrtry").is_none() {
-        return Err(CamtError::SchemaValidation(
-            "missing required <CdOrPrtry> in <Bal><Tp>".to_owned(),
-        ));
+    } else {
+        // BalanceType5Choice and BalanceType10Choice are a choice of Cd or Prtry.
+        let choice = tp.child("CdOrPrtry").ok_or_else(|| {
+            CamtError::SchemaValidation("missing required <CdOrPrtry> in <Bal><Tp>".to_owned())
+        })?;
+        if choice.child("Cd").is_none() && choice.child("Prtry").is_none() {
+            return Err(CamtError::SchemaValidation(
+                "missing required <Cd> or <Prtry> in <Bal><Tp><CdOrPrtry>".to_owned(),
+            ));
+        }
     }
 
     validate_amount_element(bal, "Amt", "Bal")?;
@@ -318,7 +334,7 @@ fn validate_entry(entry: &XmlElement, format: MessageFormat) -> Result<(), CamtE
                 "v08 <Ntry><Sts> requires <Cd> or <Prtry>".to_owned(),
             ));
         }
-    } else if sts.text.trim().is_empty() {
+    } else if sts.text.is_empty() {
         return Err(CamtError::SchemaValidation(
             "<Ntry><Sts> cannot be empty".to_owned(),
         ));
@@ -337,26 +353,37 @@ fn validate_entry(entry: &XmlElement, format: MessageFormat) -> Result<(), CamtE
         validate_date_choice(vd, "Ntry.ValDt")?;
     }
 
-    // Validate TxDtls cardinality differences between v02 and v03/v04/v08.
+    // The XSD requires <Amt> in a <TxDtls> of camt.052.001.04, .06, camt.053.001.03, .04 and
+    // camt.054.001.04; in the .001.08 formats it is optional and the .001.02 formats have no
+    // <Amt> there. Their <Refs> allows one <Prtry>, where later versions allow any number.
+    let requires_tx_amount = matches!(
+        format,
+        MessageFormat::Camt052V04
+            | MessageFormat::Camt052V06
+            | MessageFormat::Camt053V03
+            | MessageFormat::Camt053V04
+            | MessageFormat::Camt054V04
+    );
+    let one_tx_reference = matches!(
+        format,
+        MessageFormat::Camt052V02 | MessageFormat::Camt053V02 | MessageFormat::Camt054V02
+    );
     for ntry_dtls in entry.children_named("NtryDtls") {
         for tx in ntry_dtls.children_named("TxDtls") {
-            if matches!(
-                format,
-                MessageFormat::Camt053V03 | MessageFormat::Camt053V04 | MessageFormat::Camt053V08
-            ) && tx.child("Amt").is_none()
-            {
+            if requires_tx_amount && tx.child("Amt").is_none() {
                 return Err(CamtError::SchemaValidation(format!(
                     "{} <TxDtls> requires <Amt>",
                     format.msg_id()
                 )));
             }
-            if format == MessageFormat::Camt053V02
+            if one_tx_reference
                 && let Some(refs) = tx.child("Refs")
                 && refs.children_named("Prtry").count() > 1
             {
-                return Err(CamtError::SchemaValidation(
-                    "camt.053.001.02 <Refs> allows at most one <Prtry>".to_owned(),
-                ));
+                return Err(CamtError::SchemaValidation(format!(
+                    "{} <Refs> allows at most one <Prtry>",
+                    format.msg_id()
+                )));
             }
         }
     }
@@ -371,13 +398,13 @@ fn validate_amount_element(parent: &XmlElement, tag: &str, ctx: &str) -> Result<
     let ccy = amt.attr("Ccy").ok_or_else(|| {
         CamtError::SchemaValidation(format!("missing required Ccy attribute on {ctx}.<{tag}>"))
     })?;
-    if iso_currency_subunit(ccy).is_none() {
+    if iso_currency_subunit(&ccy.to_ascii_uppercase()).is_none() {
         return Err(CamtError::SchemaValidation(format!(
-            "invalid ISO 4217 currency {ccy} on {ctx}.<{tag}>"
+            "currency code on {ctx}.<{tag}> is not an ISO 4217 currency"
         )));
     }
     Money::from_decimal(&amt.text, ccy, None)
-        .map_err(|e| CamtError::SchemaValidation(format!("{ctx}.<{tag}>: {e}")))?;
+        .map_err(|_| CamtError::SchemaValidation(format!("{ctx}.<{tag}> is not a valid amount")))?;
     Ok(())
 }
 
@@ -385,7 +412,7 @@ fn validate_cdt_dbt_ind(parent: &XmlElement, ctx: &str) -> Result<(), CamtError>
     let ind = require_non_empty_text(parent, "CdtDbtInd", ctx)?;
     if !matches!(ind, "CRDT" | "DBIT") {
         return Err(CamtError::SchemaValidation(format!(
-            "{ctx}.CdtDbtInd must be CRDT or DBIT, found {ind}"
+            "{ctx}.CdtDbtInd must be CRDT or DBIT"
         )));
     }
     Ok(())
@@ -404,10 +431,12 @@ fn validate_date_choice(el: &XmlElement, ctx: &str) -> Result<(), CamtError> {
 }
 
 fn require_non_empty_text<'a>(parent: &'a XmlElement, child: &str, ctx: &str) -> Result<&'a str, CamtError> {
+    // The XSD types are `xs:string` based with a minimum length of one character: a space is a
+    // value, so only the empty string is refused here.
     let text = parent
         .child_text(child)
         .ok_or_else(|| CamtError::SchemaValidation(format!("missing required <{child}> in <{ctx}>")))?;
-    if text.trim().is_empty() {
+    if text.is_empty() {
         return Err(CamtError::SchemaValidation(format!(
             "empty required <{child}> in <{ctx}>"
         )));
@@ -418,9 +447,10 @@ fn require_non_empty_text<'a>(parent: &'a XmlElement, child: &str, ctx: &str) ->
 fn check_allowed_children(parent: &XmlElement, allowed: &[&str], ctx: &str) -> Result<(), CamtError> {
     for child in &parent.children {
         if !allowed.contains(&child.name.as_str()) {
+            // The element name comes from the document; the context is the port's own text.
             return Err(CamtError::SchemaValidation(format!(
                 "unexpected element <{}> in <{ctx}>",
-                child.name
+                crate::error::echo(&child.name)
             )));
         }
     }

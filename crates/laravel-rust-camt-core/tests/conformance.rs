@@ -12,8 +12,35 @@ use laravel_rust_camt_core::{
 };
 use serde_json::{Value, json};
 
+/// The directory with `cases/` and `fixtures/`. `CAMT_CONFORMANCE_DIR` points the comparison at
+/// another one, for a generated set that is larger than the committed fixtures.
 fn conformance_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance")
+    std::env::var_os("CAMT_CONFORMANCE_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance"))
+}
+
+/// Reports a difference between the port and PHP. Without `CAMT_CONFORMANCE_REPORT` it fails the
+/// test; with it set to a file, it appends one line there and the run goes on, so that one run
+/// reports every difference of a large generated set.
+fn difference(id: &str, line: String) {
+    use std::io::Write as _;
+
+    match std::env::var_os("CAMT_CONFORMANCE_REPORT") {
+        Some(path) => {
+            let mut report = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+                .expect("open the conformance report");
+            // The groups run in parallel and append to one file, so a line goes out in one write.
+            let line = format!("{id}\t{}\n", line.replace(['\n', '\r', '\t'], "?"));
+            report
+                .write_all(line.as_bytes())
+                .expect("write the conformance report");
+        }
+        None => panic!("{line}"),
+    }
 }
 
 fn load_pair(group: &str) -> (Vec<Value>, HashMap<String, Value>) {
@@ -526,7 +553,9 @@ fn run_case(case: &Value, expected: &Value) {
                 "xsd_validation": cfg.xsd_validation(),
                 "formats": formats,
             });
-            assert_eq!(actual, *expected, "case {id} mismatch");
+            if expected_ok && actual != *expected {
+                difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+            }
         }
         "config.disable_xsd" => {
             let mut cfg = Config::get_default();
@@ -535,14 +564,21 @@ fn run_case(case: &Value, expected: &Value) {
                 "ok": true,
                 "xsd_validation": cfg.xsd_validation(),
             });
-            assert_eq!(actual, *expected, "case {id} mismatch");
+            if expected_ok && actual != *expected {
+                difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+            }
         }
         "reader.read_string" => {
             let (xml, redactions) = expand_templates(case["xml"].as_str().expect("xml"));
             let mut reader = Reader::new(make_config(case));
             match reader.read_string(&xml) {
                 Ok(msg) => {
-                    assert!(expected_ok, "case {id} succeeded in Rust but failed in PHP");
+                    if !expected_ok {
+                        difference(
+                            id,
+                            format!("Rust read what PHP refused: {}", expected["error_class"]),
+                        );
+                    }
                     let actual = redact_json(
                         json!({
                             "ok": true,
@@ -550,13 +586,14 @@ fn run_case(case: &Value, expected: &Value) {
                         }),
                         &redactions,
                     );
-                    assert_eq!(actual, *expected, "case {id} mismatch");
+                    if expected_ok && actual != *expected {
+                        difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+                    }
                 }
                 Err(err) => {
-                    assert!(
-                        !expected_ok,
-                        "case {id} failed in Rust with `{err}` but succeeded in PHP"
-                    );
+                    if expected_ok {
+                        difference(id, format!("PHP read what Rust refuses: {err}"));
+                    }
                 }
             }
         }
@@ -574,7 +611,12 @@ fn run_case(case: &Value, expected: &Value) {
             std::fs::write(&file_path, xml).expect("write temp camt");
             match reader.read_file(&file_path) {
                 Ok(msg) => {
-                    assert!(expected_ok, "case {id} succeeded in Rust but failed in PHP");
+                    if !expected_ok {
+                        difference(
+                            id,
+                            format!("Rust read what PHP refused: {}", expected["error_class"]),
+                        );
+                    }
                     let actual = redact_json(
                         json!({
                             "ok": true,
@@ -582,13 +624,14 @@ fn run_case(case: &Value, expected: &Value) {
                         }),
                         &redactions,
                     );
-                    assert_eq!(actual, *expected, "case {id} mismatch");
+                    if expected_ok && actual != *expected {
+                        difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+                    }
                 }
                 Err(err) => {
-                    assert!(
-                        !expected_ok,
-                        "case {id} failed in Rust with `{err}` but succeeded in PHP"
-                    );
+                    if expected_ok {
+                        difference(id, format!("PHP read what Rust refuses: {err}"));
+                    }
                 }
             }
         }
@@ -601,7 +644,12 @@ fn run_case(case: &Value, expected: &Value) {
             });
             match Iban::parse(&raw) {
                 Ok(iban) => {
-                    assert!(expected_ok, "case {id} succeeded in Rust but failed in PHP");
+                    if !expected_ok {
+                        difference(
+                            id,
+                            format!("Rust read what PHP refused: {}", expected["error_class"]),
+                        );
+                    }
                     let mut obj = serde_json::Map::new();
                     obj.insert("ok".to_owned(), Value::Bool(true));
                     obj.insert("normalized".to_owned(), Value::String(iban.as_str().to_owned()));
@@ -609,13 +657,14 @@ fn run_case(case: &Value, expected: &Value) {
                         obj.insert("equals".to_owned(), Value::Bool(iban.equals(&other)));
                     }
                     let actual = redact_json(Value::Object(obj), &redactions);
-                    assert_eq!(actual, *expected, "case {id} mismatch");
+                    if expected_ok && actual != *expected {
+                        difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+                    }
                 }
                 Err(err) => {
-                    assert!(
-                        !expected_ok,
-                        "case {id} failed in Rust with `{err}` but succeeded in PHP"
-                    );
+                    if expected_ok {
+                        difference(id, format!("PHP read what Rust refuses: {err}"));
+                    }
                 }
             }
         }
@@ -628,18 +677,24 @@ fn run_case(case: &Value, expected: &Value) {
                 .and_then(CreditDebitIndicator::from_code);
             match Money::from_decimal(amt, ccy, ind) {
                 Ok(money) => {
-                    assert!(expected_ok, "case {id} succeeded in Rust but failed in PHP");
+                    if !expected_ok {
+                        difference(
+                            id,
+                            format!("Rust read what PHP refused: {}", expected["error_class"]),
+                        );
+                    }
                     let actual = json!({
                         "ok": true,
                         "money": dump_money(Some(&money)),
                     });
-                    assert_eq!(actual, *expected, "case {id} mismatch");
+                    if expected_ok && actual != *expected {
+                        difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+                    }
                 }
                 Err(err) => {
-                    assert!(
-                        !expected_ok,
-                        "case {id} failed in Rust with `{err}` but succeeded in PHP"
-                    );
+                    if expected_ok {
+                        difference(id, format!("PHP read what Rust refuses: {err}"));
+                    }
                 }
             }
         }
@@ -651,18 +706,24 @@ fn run_case(case: &Value, expected: &Value) {
             let val = case["value"].as_str().expect("date value");
             match decoder.decode(val) {
                 Ok(dt) => {
-                    assert!(expected_ok, "case {id} succeeded in Rust but failed in PHP");
+                    if !expected_ok {
+                        difference(
+                            id,
+                            format!("Rust read what PHP refused: {}", expected["error_class"]),
+                        );
+                    }
                     let actual = json!({
                         "ok": true,
                         "iso": dt.to_rfc3339(),
                     });
-                    assert_eq!(actual, *expected, "case {id} mismatch");
+                    if expected_ok && actual != *expected {
+                        difference(id, format!("mismatch: PHP {expected} | Rust {actual}"));
+                    }
                 }
                 Err(err) => {
-                    assert!(
-                        !expected_ok,
-                        "case {id} failed in Rust with `{err}` but succeeded in PHP"
-                    );
+                    if expected_ok {
+                        difference(id, format!("PHP read what Rust refuses: {err}"));
+                    }
                 }
             }
         }

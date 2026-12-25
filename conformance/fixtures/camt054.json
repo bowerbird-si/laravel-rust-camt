@@ -430,6 +430,201 @@
                     "entry_iterator_record_ids": []
                 }
             }
+        },
+        {
+            "id": "camt054-v08-txdetails-without-amount",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.08",
+                        "msg_id": "camt.054.001.08",
+                        "name": "BankToCustomerDebitCreditNotificationV08"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-V08-TXNOAMT",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "054-V08-TXNOAMT",
+                            "created_on": "2026-06-15T19:20:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-054-V08-TXNOAMT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": {
+                                "page_number": "1",
+                                "last_page": true
+                            },
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "99999",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "V08",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-054-V08-TXNOAMT",
+                                                "uuid_end_to_end_reference": null,
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Example 054-V08-TXNOAMT Corp",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "054-V08-TXNOAMT"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt054-v04-txdetails-without-amount-rejected",
+            "out": {
+                "ok": false,
+                "error_class": "Genkgo\\Camt\\Exception\\InvalidMessageException"
+            }
+        },
+        {
+            "id": "camt054-v02-lenient-notification-without-created-on",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.02",
+                        "msg_id": "camt.054.001.02",
+                        "name": "BankToCustomerDebitCreditNotificationV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-054-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "notification",
+                            "id": "NTF-054-L01",
+                            "created_on": null,
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "NTF-054-L01"
+                    ]
+                }
+            }
         }
     ]
 }

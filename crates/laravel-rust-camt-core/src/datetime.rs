@@ -37,24 +37,21 @@ impl CamtDateTime {
         nanosecond: u32,
         offset_seconds: i32,
     ) -> Result<Self, CamtError> {
+        // The messages name the field only: a date from a statement is personal data.
         if !(1..=12).contains(&month) {
-            return Err(CamtError::InvalidDate(format!("invalid month {month}")));
+            return Err(CamtError::InvalidDate("month out of range".to_owned()));
         }
         let max_day = days_in_month(year, month);
         if day == 0 || day > max_day {
-            return Err(CamtError::InvalidDate(format!(
-                "invalid day {day} for {year:04}-{month:02}"
-            )));
+            return Err(CamtError::InvalidDate(
+                "day out of range for the month".to_owned(),
+            ));
         }
         if hour > 23 || minute > 59 || second > 59 || nanosecond >= 1_000_000_000 {
-            return Err(CamtError::InvalidDate(format!(
-                "invalid time {hour:02}:{minute:02}:{second:02}"
-            )));
+            return Err(CamtError::InvalidDate("time out of range".to_owned()));
         }
         if !(-86_399..=86_399).contains(&offset_seconds) {
-            return Err(CamtError::InvalidDate(format!(
-                "invalid UTC offset {offset_seconds}s"
-            )));
+            return Err(CamtError::InvalidDate("UTC offset out of range".to_owned()));
         }
         Ok(Self {
             year,
@@ -194,9 +191,11 @@ fn invalid_date() -> CamtError {
     CamtError::InvalidDate("malformed date or date-time".to_owned())
 }
 
-/// Parses ISO 8601 `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS[.fff][Z|±HH:MM]` values.
+/// Parses ISO 8601 `YYYY-MM-DD`, `YYYY-MM-DD[Z|±HH:MM]`, and
+/// `YYYY-MM-DD[T|t| ]HH:MM:SS[.fff][Z|z|±HH:MM|±HHMM]` values. The characters PHP's date parser
+/// skips around a value are ignored; a comma before the fraction is not accepted, as PHP's is not.
 fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
-    let s = input.trim();
+    let s = crate::php::date_trim(input);
     let bytes = s.as_bytes();
     if bytes.len() < 10 {
         return Err(invalid_date());
@@ -205,9 +204,9 @@ fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
         return Err(invalid_date());
     }
 
-    let year = parse_digits_i32(&s[0..4])?;
-    let month = parse_digits_u8(&s[5..7])?;
-    let day = parse_digits_u8(&s[8..10])?;
+    let year = parse_digits_i32(digits(s, 0..4)?)?;
+    let month = parse_digits_u8(digits(s, 5..7)?)?;
+    let day = parse_digits_u8(digits(s, 8..10)?)?;
 
     if bytes.len() == 10 {
         return CamtDateTime::new(year, month, day, 0, 0, 0, 0, 0);
@@ -229,14 +228,14 @@ fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
         return Err(invalid_date());
     }
 
-    let hour = parse_digits_u8(&rest[0..2])?;
-    let minute = parse_digits_u8(&rest[3..5])?;
-    let second = parse_digits_u8(&rest[6..8])?;
+    let hour = parse_digits_u8(digits(rest, 0..2)?)?;
+    let minute = parse_digits_u8(digits(rest, 3..5)?)?;
+    let second = parse_digits_u8(digits(rest, 6..8)?)?;
 
     let mut pos = 8usize;
     let mut nanosecond = 0u32;
 
-    if pos < rbytes.len() && (rbytes[pos] == b'.' || rbytes[pos] == b',') {
+    if pos < rbytes.len() && rbytes[pos] == b'.' {
         pos += 1;
         let frac_start = pos;
         while pos < rbytes.len() && rbytes[pos].is_ascii_digit() {
@@ -261,7 +260,69 @@ fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
         parse_offset(&rest[pos..])?
     };
 
+    let (year, month, day, hour, minute, second) = carry_overflow(year, month, day, hour, minute, second);
     CamtDateTime::new(year, month, day, hour, minute, second, nanosecond, offset)
+}
+
+/// Places the leap second (`:60`, at any minute) and the hour `24` that XML Schema allows at the
+/// moment they name, as PHP's date parser does: `12:34:60` is the first second of `12:35` and
+/// `24:00:00` the midnight that starts the next day. Anything else out of range, and an impossible
+/// day, is left for [`CamtDateTime::new`] to refuse.
+fn carry_overflow(
+    year: i32,
+    month: u8,
+    day: u8,
+    hour: u8,
+    minute: u8,
+    second: u8,
+) -> (i32, u8, u8, u8, u8, u8) {
+    if (hour != 24 && second != 60) || day > days_in_month(year, month) {
+        return (year, month, day, hour, minute, second);
+    }
+    let mut within_day = i64::from(hour) * 3_600 + i64::from(minute) * 60 + i64::from(second);
+    let (year, month, day) = if within_day < 86_400 {
+        (year, month, day)
+    } else {
+        within_day -= 86_400;
+        civil_from_days(days_from_civil(year, month, day) + 1)
+    };
+    (
+        year,
+        month,
+        day,
+        (within_day / 3_600) as u8,
+        (within_day / 60 % 60) as u8,
+        (within_day % 60) as u8,
+    )
+}
+
+/// Days since 1970-01-01 of a proleptic Gregorian date (Howard Hinnant's `days_from_civil`).
+fn days_from_civil(year: i32, month: u8, day: u8) -> i64 {
+    let year = i64::from(if month <= 2 { year.saturating_sub(1) } else { year });
+    let era = if year >= 0 { year } else { year - 399 } / 400;
+    let year_of_era = year - era * 400;
+    let day_of_year =
+        (153 * i64::from(if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + i64::from(day) - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    era * 146_097 + day_of_era - 719_468
+}
+
+/// The proleptic Gregorian date of a count of days since 1970-01-01 (`civil_from_days`).
+fn civil_from_days(days: i64) -> (i32, u8, u8) {
+    let days = days + 719_468;
+    let era = if days >= 0 { days } else { days - 146_096 } / 146_097;
+    let day_of_era = days - era * 146_097;
+    let year_of_era = (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let year = year_of_era + era * 400;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_pointer = (5 * day_of_year + 2) / 153;
+    let day = (day_of_year - (153 * month_pointer + 2) / 5 + 1) as u8;
+    let month = if month_pointer < 10 {
+        month_pointer + 3
+    } else {
+        month_pointer - 9
+    } as u8;
+    ((year + i64::from(month <= 2)) as i32, month, day)
 }
 
 fn parse_with_format(format: &str, value: &str) -> Result<CamtDateTime, CamtError> {
@@ -293,45 +354,27 @@ fn parse_with_format(format: &str, value: &str) -> Result<CamtDateTime, CamtErro
                 vi += 1;
             }
             b'Y' => {
-                if vi + 4 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                year = Some(parse_digits_i32(&value[vi..vi + 4])?);
+                year = Some(parse_digits_i32(digits(value, vi..vi + 4)?)?);
                 vi += 4;
             }
             b'm' => {
-                if vi + 2 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                month = Some(parse_digits_u8(&value[vi..vi + 2])?);
+                month = Some(parse_digits_u8(digits(value, vi..vi + 2)?)?);
                 vi += 2;
             }
             b'd' => {
-                if vi + 2 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                day = Some(parse_digits_u8(&value[vi..vi + 2])?);
+                day = Some(parse_digits_u8(digits(value, vi..vi + 2)?)?);
                 vi += 2;
             }
             b'H' => {
-                if vi + 2 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                hour = parse_digits_u8(&value[vi..vi + 2])?;
+                hour = parse_digits_u8(digits(value, vi..vi + 2)?)?;
                 vi += 2;
             }
             b'i' => {
-                if vi + 2 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                minute = parse_digits_u8(&value[vi..vi + 2])?;
+                minute = parse_digits_u8(digits(value, vi..vi + 2)?)?;
                 vi += 2;
             }
             b's' => {
-                if vi + 2 > vbytes.len() {
-                    return Err(invalid_date());
-                }
-                second = parse_digits_u8(&value[vi..vi + 2])?;
+                second = parse_digits_u8(digits(value, vi..vi + 2)?)?;
                 vi += 2;
             }
             b'P' => {
@@ -368,10 +411,17 @@ fn parse_offset(raw: &str) -> Result<i32, CamtError> {
         Some(b'-') => -1i32,
         _ => return Err(invalid_date()),
     };
+    // Every range is read through `digits`, which refuses one that ends inside a character.
     let (h, m) = if bytes.len() == 6 && bytes[3] == b':' {
-        (parse_digits_u8(&raw[1..3])?, parse_digits_u8(&raw[4..6])?)
+        (
+            parse_digits_u8(digits(raw, 1..3)?)?,
+            parse_digits_u8(digits(raw, 4..6)?)?,
+        )
     } else if bytes.len() == 5 {
-        (parse_digits_u8(&raw[1..3])?, parse_digits_u8(&raw[3..5])?)
+        (
+            parse_digits_u8(digits(raw, 1..3)?)?,
+            parse_digits_u8(digits(raw, 3..5)?)?,
+        )
     } else {
         return Err(invalid_date());
     };
@@ -379,6 +429,12 @@ fn parse_offset(raw: &str) -> Result<i32, CamtError> {
         return Err(invalid_date());
     }
     Ok(sign * (i32::from(h) * 3600 + i32::from(m) * 60))
+}
+
+/// Returns the part of `value` in `range`, or the invalid-date error when the range lies outside
+/// `value` or does not end between characters (input is untrusted and may hold any UTF-8).
+fn digits(value: &str, range: std::ops::Range<usize>) -> Result<&str, CamtError> {
+    value.get(range).ok_or_else(invalid_date)
 }
 
 fn parse_digits_i32(slice: &str) -> Result<i32, CamtError> {

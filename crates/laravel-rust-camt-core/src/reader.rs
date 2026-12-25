@@ -450,38 +450,36 @@ fn decode_records(
 }
 
 fn decode_record_account(xml_rec: &XmlElement, format: MessageFormat) -> Result<Account, CamtError> {
-    let acct = xml_rec
-        .child("Acct")
-        .ok_or_else(|| CamtError::InvalidMessage("cannot decode account: missing <Acct>".to_owned()))?;
-    let id = acct
-        .child("Id")
-        .ok_or_else(|| CamtError::InvalidMessage("cannot decode account: missing <Acct><Id>".to_owned()))?;
+    let acct = xml_rec.child("Acct");
+    let id = acct.and_then(|acct| acct.child("Id"));
 
-    if let Some(iban_el) = id.child("IBAN") {
-        let name = acct.child("Nm").map(|c| c.text.clone());
+    if let Some(iban_el) = id.and_then(|id| id.child("IBAN")) {
+        let name = acct.and_then(|acct| acct.child("Nm")).map(|c| c.text.clone());
         let iban = Iban::parse(&iban_el.text)?;
         return Ok(Account::Iban { iban, name });
     }
 
     if format.kind() != MessageKind::Camt053 {
-        if let Some(bban) = id.child("BBAN") {
+        if let Some(bban) = id.and_then(|id| id.child("BBAN")) {
             return Ok(Account::Bban(bban.text.clone()));
         }
-        if let Some(upic) = id.child("UPIC") {
+        if let Some(upic) = id.and_then(|id| id.child("UPIC")) {
             return Ok(Account::Upic(upic.text.clone()));
         }
-        if let Some(prtry) = id.child("PrtryAcct") {
+        if let Some(prtry) = id.and_then(|id| id.child("PrtryAcct")) {
             let val = prtry.child_text("Id").unwrap_or("").to_owned();
             return Ok(Account::Proprietary(val));
         }
     }
 
-    if let Some(othr) = id.child("Othr") {
+    if let Some(othr) = id.and_then(|id| id.child("Othr")) {
         return Ok(decode_other_account(othr));
     }
 
     if format.kind() == MessageKind::Camt053 {
-        // Matches Camt053\Decoder\Message::getAccount fallback when Othr is empty/absent.
+        // Camt053\Decoder\Message::getAccount reads `Othr` whether or not it is there and
+        // returns an OtherAccount with an empty identification for a statement that has no
+        // other account element (an error from the XSD when validation is on).
         return Ok(Account::Other {
             identification: String::new(),
             scheme_name: None,
@@ -652,7 +650,7 @@ fn decode_entries(
                 .and_then(|b| b.child_text("PmtInfId"))
                 .filter(|s| !s.is_empty())
             {
-                batch_payment_id = Some(pmt.trim().to_owned());
+                batch_payment_id = Some(crate::php::trim(pmt).to_owned());
             }
             if let Some(pmt) = ntry_dtls
                 .child("TxDtls")
@@ -660,7 +658,7 @@ fn decode_entries(
                 .and_then(|r| r.child_text("PmtInfId"))
                 .filter(|s| !s.is_empty())
             {
-                batch_payment_id = Some(pmt.trim().to_owned());
+                batch_payment_id = Some(crate::php::trim(pmt).to_owned());
             }
         }
 

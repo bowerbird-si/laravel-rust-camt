@@ -8,6 +8,10 @@
 //! - Rejects `<!DOCTYPE ...>` declarations and non-predefined XML entities to prevent XXE and entity-expansion attacks.
 //! - Enforces configurable [`ParserLimits`] on XML bytes, element depth, element count, records, balances, entries, and transaction details.
 //! - Uses exact integer minor-unit [`Money`] arithmetic (`i128`) with zero floating-point operations.
+//! - Keeps statement values out of its errors: a [`CamtError`] names the rule and the element, never an
+//!   amount, an IBAN, a date or a name from the document.
+//!
+//! The message types derive `Debug`, which prints every field: do not log it for a real statement.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
@@ -21,6 +25,7 @@ mod iban;
 mod limits;
 mod model;
 mod money;
+mod php;
 mod reader;
 mod schema;
 mod xml_tree;

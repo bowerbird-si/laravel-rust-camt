@@ -23,12 +23,13 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 59
+# Every case of conformance/cases, across the five files.
+count = 114
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-15
+verified = 2026-12-25
 
 # --- Configuration and Reader ---
 
@@ -58,12 +59,29 @@ id = "config.xsd_validation"
 upstream = "Config::disableXsdValidation() / Config::getXsdValidation() and XSD validation on decode"
 status = "diverged"
 core = true
-reason = "Uses pure-Rust structural ISO 20022 validation covering namespaces, root containers, required elements, cardinalities, and value formats for all 12 supported CAMT versions rather than shipping ISO-copyrighted XSD files or linking libxml2; exotic XSD facet checks outside the core schema rules may differ."
+reason = "PHP validates a document with libxml2 against the bundled ISO 20022 XSD files. The port checks the same required elements and value formats in pure Rust, without the XSD files or a C library. It never refuses a document the XSD accepts, except a camt.052 or camt.053 record of the .001.08 formats without CreDtTm, which PHP's own decoders cannot read. It does not check the order of elements, the number of times an element may repeat, maximum text lengths, every lexical form (a lower-case currency code, a status with spaces around it) or that an amount is not negative, so a document PHP rejects with an XSD error may parse. With validation off, the port reads what PHP's decoders read: no balances, an entry without status, a statement without an account."
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
   "conformance/cases/config_and_reader.json#config-disable-xsd",
   "conformance/cases/config_and_reader.json#reader-xsd-invalid-rejected",
   "conformance/cases/config_and_reader.json#reader-xsd-disabled-lenient",
+  "conformance/cases/camt053.json#camt053-v02-identifiers-of-spaces",
+  "conformance/cases/camt053.json#camt053-v02-amount-leading-dot",
+  "conformance/cases/camt053.json#camt053-v02-amount-padded",
+  "conformance/cases/camt053.json#camt053-v04-txdetails-without-amount-rejected",
+  "conformance/cases/camt053.json#camt053-v08-txdetails-without-amount",
+  "conformance/cases/camt052.json#camt052-v04-txdetails-without-amount-rejected",
+  "conformance/cases/camt052.json#camt052-v08-txdetails-without-amount",
+  "conformance/cases/camt054.json#camt054-v04-txdetails-without-amount-rejected",
+  "conformance/cases/camt054.json#camt054-v08-txdetails-without-amount",
+  "conformance/cases/camt053.json#camt053-v02-lenient-without-balances",
+  "conformance/cases/camt053.json#camt053-v02-lenient-balance-without-type",
+  "conformance/cases/camt053.json#camt053-v02-lenient-entry-without-status-and-code",
+  "conformance/cases/camt053.json#camt053-v02-lenient-statement-without-account",
+  "conformance/cases/camt053.json#camt053-v02-lenient-unknown-elements-skipped",
 ]
 
 [[ability]]
@@ -74,6 +92,8 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v02-minimal",
+  "conformance/cases/camt053.json#camt053-v02-lenient-negative-amount",
+  "conformance/cases/camt053.json#camt053-v02-lenient-amount-lowercase-currency",
 ]
 
 [[ability]]
@@ -109,6 +129,42 @@ tests = [
   "conformance/cases/config_and_reader.json#reader-malformed-xml",
   "conformance/cases/config_and_reader.json#reader-unknown-xmlns",
   "conformance/cases/config_and_reader.json#reader-invalid-iban-rejected",
+  "conformance/cases/camt052.json#camt052-v02-lenient-report-without-created-on-rejected",
+]
+
+[[ability]]
+id = "reader.xml_hardening"
+upstream = "Reader::readString() and Reader::readFile() on untrusted XML, where PHP uses libxml2 (DOMDocument and SimpleXMLElement)"
+status = "diverged"
+core = true
+reason = "Every <!DOCTYPE> declaration and every entity reference but XML's five predefined ones and a character reference is rejected, characters XML 1.0 forbids and content outside the root element are refused, and the input must be UTF-8; libxml2 reads a DTD, expands the entities it defines and honours a declared encoding. ParserLimits bound the bytes, depth, element count, text size and the numbers of records, balances, entries, transaction details and charges, and the reader never recurses on the document."
+tests = [
+  "crates/laravel-rust-camt-core/tests/security.rs::rejects_xxe_external_entity_doctype",
+  "crates/laravel-rust-camt-core/tests/security.rs::rejects_billion_laughs_entity_expansion",
+  "crates/laravel-rust-camt-core/tests/security.rs::rejects_unknown_entity_without_doctype",
+  "crates/laravel-rust-camt-core/tests/security.rs::allows_predefined_xml_entities_and_numeric_char_refs",
+  "crates/laravel-rust-camt-core/tests/security.rs::rejects_non_utf8_and_multiple_roots",
+  "crates/laravel-rust-camt-core/tests/security.rs::refuses_what_is_not_well_formed_xml",
+  "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_xml_bytes_limit_on_string_and_file",
+  "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_depth_limit",
+  "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_elements_and_max_entries_limits",
+  "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_records_text_bytes_and_tx_details_limits",
+  "crates/laravel-rust-camt-core/tests/proportion.rs::entries_are_read_in_proportion_to_their_number",
+  "crates/laravel-rust-camt-core/tests/proportion.rs::records_are_read_in_proportion_to_their_number",
+  "crates/laravel-rust-camt-core/tests/proportion.rs::transaction_details_are_read_in_proportion_to_their_number",
+  "crates/laravel-rust-camt-core/tests/proportion.rs::elements_nobody_reads_are_skipped_in_proportion_to_their_number",
+  "crates/laravel-rust-camt-core/tests/proportion.rs::namespace_declarations_are_read_in_proportion_to_their_number",
+]
+
+[[ability]]
+id = "reader.error_messages"
+upstream = "ReaderException, InvalidMessageException, InvalidArgumentException and the money and date exceptions PHP throws while reading"
+status = "diverged"
+core = false
+reason = "An error names the rule and the element that failed and never repeats a value from the statement, where PHP's exceptions quote the IBAN, amount or date that failed. An element name the document chose is cut to 120 printable characters, so a crafted document can put neither data nor fake log lines into a message."
+tests = [
+  "crates/laravel-rust-camt-core/tests/security.rs::errors_do_not_echo_sensitive_iban_or_amount_values",
+  "crates/laravel-rust-camt-core/tests/security.rs::errors_never_repeat_values_from_the_document",
 ]
 
 # --- Supported Message Formats ---
@@ -133,6 +189,7 @@ tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
   "conformance/cases/camt052.json#camt052-v02-iban-and-name",
   "conformance/cases/camt052.json#camt052-v02-other-account",
+  "conformance/cases/camt052.json#camt052-v02-lenient-report-without-created-on-rejected",
 ]
 
 [[ability]]
@@ -143,6 +200,7 @@ core = false
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
   "conformance/cases/camt052.json#camt052-v04-metadata",
+  "conformance/cases/camt052.json#camt052-v04-txdetails-without-amount-rejected",
 ]
 
 [[ability]]
@@ -163,6 +221,7 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
   "conformance/cases/camt052.json#camt052-v08-basic",
+  "conformance/cases/camt052.json#camt052-v08-txdetails-without-amount",
 ]
 
 [[ability]]
@@ -174,6 +233,10 @@ tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v02-minimal",
   "conformance/cases/camt053.json#camt053-v02-iban-and-name",
+  "conformance/cases/camt053.json#camt053-v02-lenient-identifiers-of-spaces",
+  "conformance/cases/camt053.json#camt053-v02-lenient-statement-without-account",
+  "conformance/cases/camt053.json#camt053-v02-lenient-entry-status-keeps-spaces",
+  "conformance/cases/camt053.json#camt053-v02-lenient-party-name-keeps-spaces",
 ]
 
 [[ability]]
@@ -194,6 +257,7 @@ core = false
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v04-charges-and-tx-amount",
+  "conformance/cases/camt053.json#camt053-v04-txdetails-without-amount-rejected",
 ]
 
 [[ability]]
@@ -204,6 +268,7 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v08-basic",
+  "conformance/cases/camt053.json#camt053-v08-txdetails-without-amount",
 ]
 
 [[ability]]
@@ -214,6 +279,7 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
   "conformance/cases/camt054.json#camt054-v02-basic",
+  "conformance/cases/camt054.json#camt054-v02-lenient-notification-without-created-on",
 ]
 
 [[ability]]
@@ -224,6 +290,7 @@ core = false
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
   "conformance/cases/camt054.json#camt054-v04-original-business-query",
+  "conformance/cases/camt054.json#camt054-v04-txdetails-without-amount-rejected",
 ]
 
 [[ability]]
@@ -235,6 +302,7 @@ tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt054",
   "conformance/cases/camt054.json#camt054-v08-with-uetr-and-pagination",
   "conformance/cases/camt054.json#camt054-v08-no-ntfctn-credttm",
+  "conformance/cases/camt054.json#camt054-v08-txdetails-without-amount",
 ]
 
 # --- Group Header, Records, Accounts, Balances ---
@@ -281,7 +349,10 @@ tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt052.json#camt052-v04-metadata",
   "conformance/cases/camt053.json#camt053-v02-full-group-header",
+  "conformance/cases/camt053.json#camt053-v02-lenient-identifiers-of-spaces",
   "conformance/cases/camt054.json#camt054-v08-no-ntfctn-credttm",
+  "conformance/cases/camt054.json#camt054-v02-lenient-notification-without-created-on",
+  "conformance/cases/camt052.json#camt052-v02-lenient-report-without-created-on-rejected",
 ]
 
 [[ability]]
@@ -292,10 +363,16 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
+  "crates/laravel-rust-camt-core/tests/security.rs::iban_normalises_like_php",
   "conformance/cases/utilities.json#iban-valid-be",
   "conformance/cases/utilities.json#iban-valid-nl-spaced-lowercase",
+  "conformance/cases/utilities.json#iban-prefixed",
+  "conformance/cases/utilities.json#iban-iiban-prefixed-lowercase",
   "conformance/cases/utilities.json#iban-invalid-checksum-00",
+  "conformance/cases/utilities.json#iban-letter-where-a-digit-belongs-error",
+  "conformance/cases/utilities.json#iban-wrong-length-for-country-error",
   "conformance/cases/camt053.json#camt053-v02-iban-and-name",
+  "conformance/cases/camt053.json#camt053-v02-lenient-iban-spaced-lowercase",
 ]
 
 [[ability]]
@@ -309,6 +386,8 @@ tests = [
   "conformance/cases/camt052.json#camt052-v01-upic-and-proprietary",
   "conformance/cases/camt052.json#camt052-v02-other-account",
   "conformance/cases/camt052.json#camt052-v02-related-party-account-variants",
+  "conformance/cases/camt053.json#camt053-v02-lenient-statement-without-account",
+  "conformance/cases/camt053.json#camt053-v02-lenient-account-without-identification",
 ]
 
 [[ability]]
@@ -319,6 +398,8 @@ core = true
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v02-all-balance-types",
+  "conformance/cases/camt053.json#camt053-v02-lenient-without-balances",
+  "conformance/cases/camt053.json#camt053-v02-lenient-balance-without-type",
 ]
 
 # --- Money and Dates ---
@@ -326,34 +407,61 @@ tests = [
 [[ability]]
 id = "money.factory"
 upstream = "Util\\MoneyFactory exact decimal money parsing, ISO 4217 currency subunits, CRDT/DBIT sign handling"
-status = "covered"
+status = "diverged"
 core = true
+reason = "The port parses the same amount syntax into exact i128 minor units. PHP negates a debit through a float, ((string) ((float) $amount * -1)), which rounds amounts with more than 14 significant digits and fails for very large ones; the port negates exactly. The same float lets 1e5 or +10.00 through in PHP for a debit, where the port refuses it. An empty amount is an error where PHP, with validation off, returns a zero Money, and an amount is bounded by i128 where PHP keeps longer ones as strings."
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
   "crates/laravel-rust-camt-core/tests/security.rs::exact_decimal_money_preserves_precision_beyond_f64",
+  "crates/laravel-rust-camt-core/tests/security.rs::money_follows_the_php_amount_syntax",
   "conformance/cases/utilities.json#money-eur-credit",
   "conformance/cases/utilities.json#money-eur-debit",
   "conformance/cases/utilities.json#money-eur-five-decimals-half-up",
   "conformance/cases/utilities.json#money-jpy-zero-subunits",
   "conformance/cases/utilities.json#money-kwd-three-subunits",
   "conformance/cases/utilities.json#money-clf-four-subunits",
+  "conformance/cases/utilities.json#money-eur-leading-dot",
+  "conformance/cases/utilities.json#money-eur-leading-dot-debit",
+  "conformance/cases/utilities.json#money-eur-negative-leading-dot-debit",
+  "conformance/cases/utilities.json#money-eur-trailing-dot",
+  "conformance/cases/utilities.json#money-eur-padded",
+  "conformance/cases/utilities.json#money-eur-nine-fraction-digits",
+  "conformance/cases/utilities.json#money-eur-lowercase-currency",
+  "conformance/cases/utilities.json#money-xad-credit",
+  "conformance/cases/utilities.json#money-plus-sign-error",
+  "conformance/cases/utilities.json#money-currency-php-does-not-know-error",
   "conformance/cases/utilities.json#money-unknown-currency",
 ]
 
 [[ability]]
 id = "date.decoder"
 upstream = "Decoder\\Date ISO 8601 date/datetime decoding and Date::fromFormat()"
-status = "covered"
+status = "diverged"
 core = true
+reason = "The port reads ISO 8601 dates and date-times in fixed widths only. PHP's DateTimeImmutable accepts many more forms (2026-1-5, 2026/06/15, tomorrow) and moves an impossible date such as 2026-02-30 to a later day; the port refuses both, and an offset past ±23:59. A time without an offset is UTC where PHP uses the application's default timezone. DateDecoder::from_format fills the fields a format leaves out from 1970-01-01T00:00:00Z, as PHP does with ! in the format, where PHP without ! fills them from the current time. With validation on, the XSD refuses everything but ISO dates and date-times in PHP too."
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_utilities",
+  "crates/laravel-rust-camt-core/tests/security.rs::accepts_the_two_timestamps_xml_schema_allows_beyond_the_ranges",
+  "crates/laravel-rust-camt-core/tests/security.rs::multibyte_input_never_panics_in_the_date_decoder",
   "conformance/cases/utilities.json#date-iso-date",
+  "conformance/cases/utilities.json#date-iso-date-with-offset",
   "conformance/cases/utilities.json#date-iso-datetime-utc",
   "conformance/cases/utilities.json#date-iso-datetime-offset",
   "conformance/cases/utilities.json#date-iso-datetime-fractional",
+  "conformance/cases/utilities.json#date-lowercase-t-and-z",
+  "conformance/cases/utilities.json#date-space-separator",
+  "conformance/cases/utilities.json#date-offset-without-colon",
+  "conformance/cases/utilities.json#date-padded",
+  "conformance/cases/utilities.json#date-padded-no-break-space",
+  "conformance/cases/utilities.json#date-leap-second",
+  "conformance/cases/utilities.json#date-leap-second-at-noon",
+  "conformance/cases/utilities.json#date-hour-24",
   "conformance/cases/utilities.json#date-from-format",
   "conformance/cases/utilities.json#date-empty-error",
   "conformance/cases/utilities.json#date-invalid-error",
+  "conformance/cases/utilities.json#date-hour-25-error",
+  "conformance/cases/utilities.json#date-minute-61-error",
+  "conformance/cases/utilities.json#date-second-61-error",
 ]
 
 # --- Entries and Transaction Details ---
@@ -367,6 +475,9 @@ tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt053",
   "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
   "conformance/cases/camt053.json#camt053-v08-basic",
+  "conformance/cases/camt053.json#camt053-v02-lenient-entry-without-status-and-code",
+  "conformance/cases/camt053.json#camt053-v02-lenient-entry-status-keeps-spaces",
+  "conformance/cases/camt053.json#camt053-v02-lenient-batch-payment-id-trimmed",
 ]
 
 [[ability]]
@@ -412,6 +523,7 @@ tests = [
   "conformance/cases/camt053.json#camt053-v02-full-entry-and-tx-details",
   "conformance/cases/camt052.json#camt052-v08-basic",
   "conformance/cases/camt053.json#camt053-v08-basic",
+  "conformance/cases/camt053.json#camt053-v02-lenient-party-name-keeps-spaces",
 ]
 
 [[ability]]

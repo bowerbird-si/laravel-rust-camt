@@ -1,6 +1,9 @@
 //! ISO 4217 currency subunit lookup table.
 
 /// Sorted table of active ISO 4217 three-letter currency codes and their decimal subunit scale.
+///
+/// Provenance: `moneyphp/money` v4.10.0, `resources/currency.php` (its copy of the ISO 4217 list,
+/// including the fund and precious-metal codes), MIT licensed; see `NOTICE`.
 const ISO_CURRENCIES: &[(&str, u8)] = &[
     ("AED", 2),
     ("AFN", 2),

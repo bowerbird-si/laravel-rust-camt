@@ -9,12 +9,16 @@ Bank statement XML files arrive from external banks, EBICS/SFTP drops, webhooks,
 ## What the package enforces
 
 - **XXE and DTD blocking:** Every `<!DOCTYPE ...>` declaration is rejected immediately with `CamtError::Xml`. External entities, parameter entities, and custom entity definitions are never resolved.
-- **No entity expansion bombs:** Only the five XML 1.0 predefined entities (`&lt;`, `&gt;`, `&amp;`, `&quot;`, `&apos;`) and valid numeric character references are decoded; any unknown entity reference fails immediately.
+- **No entity expansion bombs:** Only the five XML 1.0 predefined entities (`&lt;`, `&gt;`, `&amp;`, `&quot;`, `&apos;`) and valid numeric character references are decoded; any unknown entity reference fails immediately. The five are looked up directly, so an HTML entity such as `&nbsp;` stays an error even if another crate in the same build enables quick-xml's `escape-html` feature.
+- **XML 1.0 characters only:** A control character, given raw or through a reference such as `&#1;`, is refused in text and in attribute values, as libxml2 refuses it for PHP.
+- **Well-formed documents only:** Content outside the root element other than whitespace, a second root element, a repeated attribute name, a raw `<` in an attribute value, two hyphens in a comment, an XML declaration that does not come first and once, a second byte order mark, and a processing instruction whose target is not a name, is `xml` in another spelling, or is not followed by whitespace when there is an instruction are refused, as libxml2 refuses them for PHP. A document that declares XML 1.1 is read with the XML 1.0 rules.
 - **No external schema lookups:** Structural ISO 20022 validation runs purely in Rust without libxml2 or network/filesystem schema resolution, so `xsi:schemaLocation` and `xmlns` never trigger I/O.
 - **Bounded resource usage:** `ParserLimits` caps input bytes (`max_xml_bytes`, default 10 MiB), nesting depth (`max_depth`, default 64), total XML elements (`max_elements`, default 500,000), text length (`max_text_bytes`, default 65,536), records (`max_records`, default 1,000), balances (`max_balances_per_record`, default 1,000), entries (`max_entries_per_record`, default 50,000; `max_total_entries`, default 100,000), transaction details (`max_transaction_details_per_entry`, default 50,000), and charges (`max_charges_per_block`, default 1,000).
 - **Bounded file reads:** `Reader::read_file` reads through `File::take(max_xml_bytes + 1)` so oversized files fail fast without exhausting RAM. `CamtParser::parse_upload` additionally checks `UploadedFile::size()` before spawning blocking work.
+- **No recursion on input:** The tree is built with a stack and the models are read iteratively, so nesting is bounded by `max_depth` alone and no input can overflow the stack.
 - **Exact decimal money:** `Money` stores signed minor units in `i128` using checked integer arithmetic (`checked_mul`, `checked_add`) and never converts amounts through floating-point numbers.
-- **Privacy in error messages:** `CamtError::InvalidIban`, `CamtError::InvalidMoney`, and `CamtError::InvalidDate` never echo raw IBANs, monetary amounts, or counterparty details in their error text.
+- **No statement values in error messages:** A `CamtError` names the rule and the element that failed. It never repeats an amount, an IBAN, a date, or a name from the document. The element names and namespaces it does repeat are cut to 120 printable characters and lose every other character, so a crafted document can put neither data nor fake log lines into a message.
+- **Work grows with the document:** Reading entries, records, transaction details, unknown elements and namespace declarations is linear in their number; `tests/proportion.rs` parses each at n and 4n and fails when the larger takes more than ten times the smaller.
 
 ## What your application must still do
 
@@ -23,6 +27,8 @@ Bank statement XML files arrive from external banks, EBICS/SFTP drops, webhooks,
 - **Configure HTTP body limits:** Set reverse-proxy and Laravel upload size limits alongside `CAMT_MAX_XML_BYTES` so oversized requests are rejected at the HTTP layer.
 - **Sanitise display output:** Bank remittance text (`Ustrd`, `AddtlNtryInf`, party `Nm`) is untrusted bank-supplied text; escape it before rendering in HTML or CSV exports.
 - **Keep schema validation enabled by default:** Only call `disable_xsd_validation()` for specific bank feeds whose deviations you have inspected.
+- **Do not log parsed models:** `Message`, `Record`, `Entry` and the other types derive `Debug`, which prints every field: names, account numbers, references and amounts. Log counts or identifiers you chose, never `{:?}` of a real statement. The errors are safe to log (see above).
+- **Convert other encodings first:** The reader takes UTF-8 only. PHP's libxml2 honours an `encoding="ISO-8859-1"` declaration; here such a file fails with `CamtError::Xml`, so convert it before parsing.
 
 ## Reporting a vulnerability
 

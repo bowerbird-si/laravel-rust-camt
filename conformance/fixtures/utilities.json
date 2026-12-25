@@ -201,6 +201,233 @@
                 "ok": false,
                 "error_class": "DateMalformedStringException"
             }
+        },
+        {
+            "id": "money-eur-leading-dot",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "50",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-leading-dot-debit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "-50",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-negative-leading-dot-debit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "50",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-trailing-dot",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "100",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-padded",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "100",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-nine-fraction-digits",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "123",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-eur-lowercase-currency",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "100",
+                    "currency": "EUR"
+                }
+            }
+        },
+        {
+            "id": "money-xad-credit",
+            "out": {
+                "ok": true,
+                "money": {
+                    "amount": "100",
+                    "currency": "XAD"
+                }
+            }
+        },
+        {
+            "id": "money-plus-sign-error",
+            "out": {
+                "ok": false,
+                "error_class": "Money\\Exception\\ParserException"
+            }
+        },
+        {
+            "id": "money-plus-leading-dot-error",
+            "out": {
+                "ok": false,
+                "error_class": "Money\\Exception\\ParserException"
+            }
+        },
+        {
+            "id": "money-currency-php-does-not-know-error",
+            "out": {
+                "ok": false,
+                "error_class": "Money\\Exception\\UnknownCurrencyException"
+            }
+        },
+        {
+            "id": "iban-prefixed",
+            "out": {
+                "ok": true,
+                "normalized": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}"
+            }
+        },
+        {
+            "id": "iban-iiban-prefixed-lowercase",
+            "out": {
+                "ok": true,
+                "normalized": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}"
+            }
+        },
+        {
+            "id": "iban-letter-where-a-digit-belongs-error",
+            "out": {
+                "ok": false,
+                "error_class": "InvalidArgumentException"
+            }
+        },
+        {
+            "id": "iban-wrong-length-for-country-error",
+            "out": {
+                "ok": false,
+                "error_class": "InvalidArgumentException"
+            }
+        },
+        {
+            "id": "date-iso-date-with-offset",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+02:00"
+            }
+        },
+        {
+            "id": "date-iso-date-zulu-lowercase",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-lowercase-t-and-z",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+00:00"
+            }
+        },
+        {
+            "id": "date-space-separator",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+02:00"
+            }
+        },
+        {
+            "id": "date-offset-without-colon",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+02:00"
+            }
+        },
+        {
+            "id": "date-padded",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-padded-no-break-space",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-naive-is-utc",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T10:30:45+00:00"
+            }
+        },
+        {
+            "id": "date-leap-second",
+            "out": {
+                "ok": true,
+                "iso": "2026-07-01T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-leap-second-at-noon",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-15T12:35:00+01:00"
+            }
+        },
+        {
+            "id": "date-hour-24",
+            "out": {
+                "ok": true,
+                "iso": "2027-01-01T00:00:00+01:00"
+            }
+        },
+        {
+            "id": "date-hour-25-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-minute-61-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-second-61-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
         }
     ]
 }

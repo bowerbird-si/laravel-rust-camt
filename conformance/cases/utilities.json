@@ -138,6 +138,173 @@
       "id": "date-invalid-error",
       "fn": "date.decode",
       "value": "not-a-date"
+    },
+    {
+      "id": "money-eur-leading-dot",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": ".5",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-leading-dot-debit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": ".5",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-eur-negative-leading-dot-debit",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "-.5",
+      "indicator": "DBIT"
+    },
+    {
+      "id": "money-eur-trailing-dot",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "1.",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-padded",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": " 1.00 ",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-nine-fraction-digits",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "1.23456789",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-eur-lowercase-currency",
+      "fn": "money.create",
+      "currency": "eur",
+      "amount": "1.00",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-xad-credit",
+      "fn": "money.create",
+      "currency": "XAD",
+      "amount": "1.00",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-plus-sign-error",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "+1.00",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-plus-leading-dot-error",
+      "fn": "money.create",
+      "currency": "EUR",
+      "amount": "+.5",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "money-currency-php-does-not-know-error",
+      "fn": "money.create",
+      "currency": "ANG",
+      "amount": "1.00",
+      "indicator": "CRDT"
+    },
+    {
+      "id": "iban-prefixed",
+      "fn": "iban.parse",
+      "iban": "IBAN {{SYNTHETIC_VALID_IBAN:BE:000000000000:spaced}}"
+    },
+    {
+      "id": "iban-iiban-prefixed-lowercase",
+      "fn": "iban.parse",
+      "iban": "iiban {{SYNTHETIC_VALID_IBAN:BE:000000000000}}"
+    },
+    {
+      "id": "iban-letter-where-a-digit-belongs-error",
+      "fn": "iban.parse",
+      "iban": "{{SYNTHETIC_VALID_IBAN:BE:00000000A000}}"
+    },
+    {
+      "id": "iban-wrong-length-for-country-error",
+      "fn": "iban.parse",
+      "iban": "{{SYNTHETIC_VALID_IBAN:BE:0000000000000}}"
+    },
+    {
+      "id": "date-iso-date-with-offset",
+      "fn": "date.decode",
+      "value": "2026-06-15+02:00"
+    },
+    {
+      "id": "date-iso-date-zulu-lowercase",
+      "fn": "date.decode",
+      "value": "2026-06-15z"
+    },
+    {
+      "id": "date-lowercase-t-and-z",
+      "fn": "date.decode",
+      "value": "2026-06-15t10:30:45z"
+    },
+    {
+      "id": "date-space-separator",
+      "fn": "date.decode",
+      "value": "2026-06-15 10:30:45+02:00"
+    },
+    {
+      "id": "date-offset-without-colon",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:30:45+0200"
+    },
+    {
+      "id": "date-padded",
+      "fn": "date.decode",
+      "value": " 2026-06-15 "
+    },
+    {
+      "id": "date-padded-no-break-space",
+      "fn": "date.decode",
+      "value": " 2026-06-15 "
+    },
+    {
+      "id": "date-naive-is-utc",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:30:45"
+    },
+    {
+      "id": "date-leap-second",
+      "fn": "date.decode",
+      "value": "2026-06-30T23:59:60Z"
+    },
+    {
+      "id": "date-leap-second-at-noon",
+      "fn": "date.decode",
+      "value": "2026-06-15T12:34:60+01:00"
+    },
+    {
+      "id": "date-hour-24",
+      "fn": "date.decode",
+      "value": "2026-12-31T24:00:00+01:00"
+    },
+    {
+      "id": "date-hour-25-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T25:00:00"
+    },
+    {
+      "id": "date-minute-61-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T10:61:00"
+    },
+    {
+      "id": "date-second-61-error",
+      "fn": "date.decode",
+      "value": "2026-06-30T23:59:61Z"
     }
   ]
 }

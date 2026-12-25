@@ -51,8 +51,10 @@ impl CamtConfig {
         Self { config }
     }
 
-    /// Reads optional CAMT parser settings from the Laravel [`Env`], falling back to safe
-    /// defaults when variables are absent or unparseable.
+    /// Reads optional CAMT parser settings from the Laravel [`Env`]. A variable that is absent
+    /// leaves the default in place. A variable that is set to a value its type cannot hold
+    /// (`CAMT_MAX_DEPTH=many`) is left at the default here, and Laravel reports it when the
+    /// application starts, so a mistake does not run unnoticed.
     ///
     /// Recognised variables:
     /// - `CAMT_XSD_VALIDATION` (`true` / `false`)

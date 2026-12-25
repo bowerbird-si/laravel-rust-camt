@@ -1,4 +1,8 @@
 //! Exact decimal monetary amounts (replacing `moneyphp/money` without floats).
+//!
+//! The amount syntax is the one `Money\Parser\DecimalMoneyParser` accepts: an optional minus sign,
+//! digits, a decimal point and more digits, where the point and either group of digits may be
+//! missing. A leading plus sign is not accepted, and a text needs a digit somewhere.
 
 use std::fmt;
 
@@ -59,11 +63,13 @@ pub struct Money {
 impl Money {
     /// Constructs a [`Money`] value from exact minor units and an ISO 4217 currency code.
     ///
+    /// As in PHP, the code is uppercased before it is looked up and stored.
+    ///
     /// # Errors
     ///
     /// Returns [`CamtError::UnknownCurrency`] if `currency` is not a recognised ISO 4217 code.
     pub fn new(amount: i128, currency: impl Into<String>) -> Result<Self, CamtError> {
-        let currency = currency.into();
+        let currency = currency.into().to_ascii_uppercase();
         let subunit =
             iso_currency_subunit(&currency).ok_or_else(|| CamtError::UnknownCurrency(currency.clone()))?;
         Ok(Self {
@@ -78,53 +84,47 @@ impl Money {
     ///
     /// Equivalent to `Genkgo\Camt\Util\MoneyFactory::create()`, using exact decimal integer
     /// arithmetic and half-away-from-zero rounding to the currency's ISO 4217 subunit scale
-    /// instead of floating-point negation.
+    /// instead of floating-point negation. The syntax is that of PHP's `DecimalMoneyParser`:
+    /// an optional minus sign, then digits, a decimal point and more digits, where the point
+    /// and either group of digits may be missing (`.5` and `1.` are amounts). PHP negates a
+    /// debit through a float, which also lets `1e5` through there; this refuses it. The
+    /// currency code is uppercased first, as `Money\Currency` does.
     ///
     /// # Errors
     ///
-    /// Returns [`CamtError::UnknownCurrency`] for unrecognised currencies or
-    /// [`CamtError::InvalidMoney`] for malformed or overflowing decimal strings.
+    /// Returns [`CamtError::InvalidMoney`] for a malformed or overflowing decimal string and
+    /// [`CamtError::UnknownCurrency`] for an unrecognised currency, in that order.
     pub fn from_decimal(
         raw: &str,
         currency: &str,
         indicator: Option<CreditDebitIndicator>,
     ) -> Result<Self, CamtError> {
-        let subunit =
-            iso_currency_subunit(currency).ok_or_else(|| CamtError::UnknownCurrency(currency.to_owned()))?;
-
-        let trimmed = raw.trim();
+        let trimmed = crate::php::trim(raw);
         if trimmed.is_empty() {
             return Err(CamtError::InvalidMoney("empty amount".to_owned()));
         }
 
-        let (mut negative, unsigned) = if let Some(rest) = trimmed.strip_prefix('-') {
-            (true, rest)
-        } else if let Some(rest) = trimmed.strip_prefix('+') {
-            (false, rest)
-        } else {
-            (false, trimmed)
+        let (mut negative, unsigned) = match trimmed.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, trimmed),
         };
 
-        if unsigned.is_empty() {
-            return Err(CamtError::InvalidMoney("missing digits".to_owned()));
-        }
-
         let (int_part, frac_part) = match unsigned.split_once('.') {
-            Some((i, f)) => {
-                if f.contains('.') {
-                    return Err(CamtError::InvalidMoney("multiple decimal points".to_owned()));
-                }
-                (i, f)
-            }
+            Some((int_part, frac_part)) => (int_part, frac_part),
             None => (unsigned, ""),
         };
 
-        if int_part.is_empty() && frac_part.is_empty() {
-            return Err(CamtError::InvalidMoney("missing digits".to_owned()));
+        // PHP's pattern `^(-)?(\d+)?\.?(\d+)?$`, with a digit in at least one of the two groups.
+        if (int_part.is_empty() && frac_part.is_empty())
+            || !int_part.bytes().all(|b| b.is_ascii_digit())
+            || !frac_part.bytes().all(|b| b.is_ascii_digit())
+        {
+            return Err(CamtError::InvalidMoney("not a decimal number".to_owned()));
         }
-        if !int_part.bytes().all(|b| b.is_ascii_digit()) || !frac_part.bytes().all(|b| b.is_ascii_digit()) {
-            return Err(CamtError::InvalidMoney("non-digit character".to_owned()));
-        }
+
+        let currency = currency.to_ascii_uppercase();
+        let subunit =
+            iso_currency_subunit(&currency).ok_or_else(|| CamtError::UnknownCurrency(currency.clone()))?;
 
         let mut magnitude: u128 = 0;
         for b in int_part.bytes() {
@@ -178,7 +178,7 @@ impl Money {
 
         Ok(Self {
             amount: signed,
-            currency: currency.to_owned(),
+            currency,
             subunit,
         })
     }

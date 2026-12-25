@@ -41,6 +41,22 @@
       "fn": "reader.read_string",
       "xsd_validation": false,
       "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.052.001.02\"><BkToCstmrAcctRpt><GrpHdr><MsgId>MSG-052-RP</MsgId><CreDtTm>2026-06-15T12:15:00+00:00</CreDtTm></GrpHdr><Rpt><Id>RPT-052-RP</Id><CreDtTm>2026-06-15T12:15:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-RP</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BkTxCd><Prtry><Cd>RP</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><RltdPties><Dbtr><Nm>BBAN Party</Nm></Dbtr><DbtrAcct><Id><BBAN>000000000001</BBAN></Id></DbtrAcct><Cdtr><Nm>UPIC Party</Nm></Cdtr><CdtrAcct><Id><UPIC>00000001</UPIC></Id></CdtrAcct></RltdPties></TxDtls><TxDtls><RltdPties><Dbtr><Nm>Prtry Party</Nm></Dbtr><DbtrAcct><Id><PrtryAcct><Id>PRTRY-RP-001</Id></PrtryAcct></Id></DbtrAcct></RltdPties></TxDtls></NtryDtls></Ntry></Rpt></BkToCstmrAcctRpt></Document>"
+    },
+    {
+      "id": "camt052-v08-txdetails-without-amount",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.052.001.08\"><BkToCstmrAcctRpt><GrpHdr><MsgId>MSG-052-V08-TXNOAMT</MsgId><CreDtTm>2026-06-15T10:00:00Z</CreDtTm></GrpHdr><Rpt><Id>052-V08-TXNOAMT</Id><RptPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></RptPgntn><CreDtTm>2026-06-15T19:20:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-052-V08-TXNOAMT</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">999.99</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts><BkTxCd><Prtry><Cd>V08</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><Refs><EndToEndId>E2E-052-V08-TXNOAMT</EndToEndId></Refs><CdtDbtInd>CRDT</CdtDbtInd><RltdPties><Dbtr><Pty><Nm>Example 052-V08-TXNOAMT Corp</Nm></Pty></Dbtr></RltdPties></TxDtls></NtryDtls></Ntry></Rpt></BkToCstmrAcctRpt></Document>"
+    },
+    {
+      "id": "camt052-v04-txdetails-without-amount-rejected",
+      "fn": "reader.read_string",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.052.001.04\"><BkToCstmrAcctRpt><GrpHdr><MsgId>MSG-052-V04-TXNOAMT</MsgId><CreDtTm>2026-06-15T10:00:00Z</CreDtTm></GrpHdr><Rpt><Id>052-V04-TXNOAMT</Id><CreDtTm>2026-06-15T19:10:00+00:00</CreDtTm><Acct><Id><Othr><Id>EXAMPLE-052-V04-TXNOAMT</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">999.99</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BkTxCd><Prtry><Cd>V04</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><Refs><EndToEndId>E2E-052-V04-TXNOAMT</EndToEndId></Refs><CdtDbtInd>CRDT</CdtDbtInd><RltdPties><Dbtr><Nm>Example 052-V04-TXNOAMT Corp</Nm></Dbtr></RltdPties></TxDtls></NtryDtls></Ntry></Rpt></BkToCstmrAcctRpt></Document>"
+    },
+    {
+      "id": "camt052-v02-lenient-report-without-created-on-rejected",
+      "fn": "reader.read_string",
+      "xsd_validation": false,
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.052.001.02\"><BkToCstmrAcctRpt><GrpHdr><MsgId>MSG-052-L01</MsgId><CreDtTm>2026-06-15T10:00:00Z</CreDtTm></GrpHdr><Rpt><Id>RPT-052-L01</Id><Acct><Id><Othr><Id>EXAMPLE-ACCOUNT</Id></Othr></Id></Acct><Ntry><Amt Ccy=\"EUR\">27.50</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BkTxCd/></Ntry></Rpt></BkToCstmrAcctRpt></Document>"
     }
   ]
 }

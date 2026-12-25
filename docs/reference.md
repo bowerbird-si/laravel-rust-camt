@@ -30,7 +30,7 @@ In Laravel applications, `CamtConfig` wraps `Config` and is registered by `CamtS
 | `CAMT_MAX_ENTRIES_PER_RECORD` | usize | `50000` | Maximum `<Ntry>` elements per statement/report/notification |
 | `CAMT_MAX_TOTAL_ENTRIES` | usize | `100000` | Maximum `<Ntry>` elements across all records in one message |
 
-Invalid environment values are ignored in favour of the safe default (and recorded on Laravel's `Env` for startup validation).
+A variable that is absent leaves its default. One that is set to a value its type cannot hold (`CAMT_MAX_DEPTH=many`) also leaves the default in `CamtConfig`, but Laravel records it and refuses to start the application with a message that names the variable, so a typo never runs unnoticed.
 
 ## `ParserLimits` defaults
 
@@ -49,7 +49,7 @@ Invalid environment values are ignored in favour of the safe default (and record
 
 ## `CamtError` variants
 
-`CamtError` is `#[non_exhaustive]`. Match specific variants you handle and keep a `_` fallback arm:
+`CamtError` is `#[non_exhaustive]`. Match specific variants you handle and keep a `_` fallback arm. A message names the rule and the element that failed and never repeats an amount, an IBAN, a date or a name from the document; the element names it repeats are cut to 120 printable characters (see [Security](security.md)).
 
 | Variant | Trigger | Caller action |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Invalid environment values are ignored in favour of the safe default (and record
 | `CamtError::InvalidMessage(String)` | Missing required container (`GrpHdr`, `Acct`, `Amt`) or empty date string | Reject malformed message |
 | `CamtError::InvalidIban` | `<IBAN>` failed ISO 13616 country, length, BBAN structure, or mod-97 check | Reject statement; error message intentionally omits raw IBAN |
 | `CamtError::InvalidMoney(String)` | Non-numeric, empty, or overflowing `<Amt>` text | Reject statement; error message omits raw amount |
-| `CamtError::UnknownCurrency(String)` | `Ccy` attribute is not one of the 179 ISO 4217 currency codes | Reject statement or verify bank currency mapping |
+| `CamtError::UnknownCurrency(String)` | `Ccy` attribute, uppercased, is not one of the 179 ISO 4217 currencies. The code is in the variant; the message leaves it out | Reject statement or verify bank currency mapping |
 | `CamtError::InvalidDate(String)` | Malformed ISO 8601 date/time or impossible calendar date (such as `2026-02-29`) | Reject statement |
 | `CamtError::LimitExceeded { limit, max }` | Input exceeded a `ParserLimits` ceiling | Return HTTP 413 or raise the specific limit if large batch files are expected |
 | `CamtError::Io(std::io::Error)` | Missing file, permission error, or blocking-pool failure | Check path/permissions and retry if transient |

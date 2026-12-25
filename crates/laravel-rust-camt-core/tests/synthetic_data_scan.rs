@@ -34,6 +34,17 @@ fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Whether `bytes` starts with `prefix`, ASCII letter case aside.
+trait StartsWithNoCase {
+    fn starts_with_no_case(&self, prefix: &[u8]) -> bool;
+}
+
+impl StartsWithNoCase for [u8] {
+    fn starts_with_no_case(&self, prefix: &[u8]) -> bool {
+        self.len() >= prefix.len() && self[..prefix.len()].eq_ignore_ascii_case(prefix)
+    }
+}
+
 /// Checks whether a candidate string is a checksum-valid ISO 13616 IBAN.
 fn is_checksum_valid_iban(candidate: &str) -> bool {
     laravel_rust_camt_core::Iban::parse(candidate).is_ok()
@@ -90,26 +101,38 @@ fn scan_content(rel: &str, content: &str, violations: &mut Vec<String>) {
         }
     }
 
-    // 2. Also scan space-separated IBANs (e.g. `BE00 0000 0000 0000`).
+    // 2. Also scan printed forms: `Iban BE00 0000 0000 0000`, with dashes or dots. The parser drops a
+    //    leading `IBAN`/`IIBAN` and every character that is not a letter or a digit, so any of
+    //    these is a valid IBAN for it.
     for line in content.lines() {
         let mut idx = 0;
         let lb = line.as_bytes();
         while idx + 12 <= lb.len() {
-            if lb[idx].is_ascii_uppercase()
+            let starts_iban = lb[idx].is_ascii_uppercase()
                 && lb[idx + 1].is_ascii_uppercase()
                 && lb[idx + 2].is_ascii_digit()
                 && lb[idx + 3].is_ascii_digit()
-                && (idx == 0 || !lb[idx - 1].is_ascii_alphanumeric())
-            {
+                && (idx == 0 || !lb[idx - 1].is_ascii_alphanumeric());
+            let prefix = if lb[idx..].starts_with_no_case(b"iiban") {
+                Some(5)
+            } else if lb[idx..].starts_with_no_case(b"iban") {
+                Some(4)
+            } else {
+                None
+            };
+            if starts_iban || prefix.is_some() {
+                // What `Iban::parse` makes of the rest of the line.
                 let mut compact = String::new();
-                let mut j = idx;
-                while j < lb.len() && (lb[j].is_ascii_alphanumeric() || lb[j] == b' ') {
-                    if lb[j] != b' ' {
-                        compact.push(lb[j] as char);
+                let mut j = idx + prefix.unwrap_or(0);
+                while j < lb.len()
+                    && (lb[j].is_ascii_alphanumeric() || lb[j] == b' ' || lb[j] == b'-' || lb[j] == b'.')
+                {
+                    if lb[j].is_ascii_alphanumeric() {
+                        compact.push(lb[j].to_ascii_uppercase() as char);
                     }
                     j += 1;
                     if compact.len() >= 15 && is_checksum_valid_iban(&compact) {
-                        violations.push(format!("{rel}: checksum-valid spaced IBAN `{compact}`"));
+                        violations.push(format!("{rel}: checksum-valid IBAN in printed form `{compact}`"));
                         break;
                     }
                     if compact.len() > 34 {
@@ -159,7 +182,19 @@ fn scan_content(rel: &str, content: &str, violations: &mut Vec<String>) {
 
 #[test]
 fn repository_contains_only_synthetic_identifiers() {
-    // Sanity-check detectors on known synthetic invalid values.
+    // Sanity-check the detectors: a valid IBAN is built here and never written down.
+    let mut violations = Vec::new();
+    let printed = format!("Iban be{}-0000.0000 0000", 98u32 - 44u32);
+    scan_content("probe", &printed, &mut violations);
+    assert_eq!(violations.len(), 1, "{violations:?}");
+    violations.clear();
+    scan_content("probe", "IBAN BE00 0000 0000 0000", &mut violations);
+    scan_content(
+        "probe",
+        "IBAN validation and the IbanAccount type",
+        &mut violations,
+    );
+    assert!(violations.is_empty(), "{violations:?}");
     assert!(!is_checksum_valid_iban("BE00000000000000"));
     assert!(!is_checksum_valid_iban("NL00XXXX0000000000"));
     assert!(!is_checksum_valid_be_enterprise("0000000000"));

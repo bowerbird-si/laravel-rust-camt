@@ -7,7 +7,7 @@ Community package, not affiliated with Laravel.
 `laravel-rust-camt` splits its implementation into two crates:
 
 - `laravel-rust-camt-core`: framework-free CAMT XML parser, exact `Money`, ISO 13616 `Iban`, `CamtDateTime`, structural schema validation, and `ParserLimits`.
-- `laravel-rust-camt`: Laravel for Rust 0.3 adapter re-exporting all core types and adding `CamtServiceProvider`, `CamtConfig`, `CamtParser`, and async `parse_upload`.
+- `laravel-rust-camt`: Laravel for Rust 0.5 adapter re-exporting all core types and adding `CamtServiceProvider`, `CamtConfig`, `CamtParser`, and async `parse_upload`.
 
 ## Reading order
 

@@ -1591,6 +1591,1567 @@
                     "entry_iterator_record_ids": []
                 }
             }
+        },
+        {
+            "id": "camt053-v02-lenient-without-balances",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-balance-without-type",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-entry-without-status-and-code",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": null,
+                                    "bank_transaction_code": null,
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-entry-status-keeps-spaces",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": " BOOK ",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-statement-without-account",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-account-without-identification",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-identifiers-of-spaces",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": " ",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": " ",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        " "
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-amount-leading-dot",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "50",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-amount-lowercase-currency",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-negative-amount",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "-2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-iban-spaced-lowercase",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "iban",
+                                "identification": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "iban": "{{SYNTHETIC_VALID_IBAN:BE:000000000000}}",
+                                "name": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-batch-payment-id-trimmed",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": "EXAMPLE-BATCH-1",
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-party-name-keeps-spaces",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": null,
+                                            "related_parties": [
+                                                {
+                                                    "role": "creditor",
+                                                    "name": " Jane Van Placeholder ",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-lenient-unknown-elements-skipped",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-L01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-L01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-L01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-identifiers-of-spaces",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": " ",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": " ",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        " "
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-amount-leading-dot",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-S01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-S01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "50",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-S01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-amount-padded",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-S01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-S01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-S01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v02-currency-xad",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02",
+                        "msg_id": "camt.053.001.02",
+                        "name": "BankToCustomerStatementV02"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-S01",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "STMT-053-S01",
+                            "created_on": "2026-06-15T10:00:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-ACCOUNT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": null,
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "2750",
+                                        "currency": "XAD"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": null
+                                    },
+                                    "charges": null,
+                                    "transaction_details": []
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "STMT-053-S01"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v08-txdetails-without-amount",
+            "out": {
+                "ok": true,
+                "message": {
+                    "format": {
+                        "xml_ns": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.08",
+                        "msg_id": "camt.053.001.08",
+                        "name": "BankToCustomerStatementV08"
+                    },
+                    "group_header": {
+                        "message_id": "MSG-053-V08-TXNOAMT",
+                        "created_on": "2026-06-15T10:00:00+00:00",
+                        "additional_information": null,
+                        "message_recipient": null,
+                        "pagination": null,
+                        "original_business_query": null
+                    },
+                    "records": [
+                        {
+                            "kind": "statement",
+                            "id": "053-V08-TXNOAMT",
+                            "created_on": "2026-06-15T19:20:00+00:00",
+                            "account": {
+                                "kind": "other",
+                                "identification": "EXAMPLE-053-V08-TXNOAMT",
+                                "scheme_name": null,
+                                "issuer": null
+                            },
+                            "pagination": {
+                                "page_number": "1",
+                                "last_page": true
+                            },
+                            "electronic_sequence_number": null,
+                            "legal_sequence_number": null,
+                            "copy_duplicate_indicator": null,
+                            "from_date": null,
+                            "to_date": null,
+                            "additional_information": null,
+                            "balances": [
+                                {
+                                    "type": "opening",
+                                    "amount": {
+                                        "amount": "10000",
+                                        "currency": "EUR"
+                                    },
+                                    "date": "2026-06-15T00:00:00+00:00"
+                                }
+                            ],
+                            "entries": [
+                                {
+                                    "index": 0,
+                                    "amount": {
+                                        "amount": "99999",
+                                        "currency": "EUR"
+                                    },
+                                    "credit_debit_indicator": "CRDT",
+                                    "booking_date": null,
+                                    "value_date": null,
+                                    "additional_info": "",
+                                    "reversal_indicator": false,
+                                    "reference": null,
+                                    "account_servicer_reference": null,
+                                    "batch_payment_id": null,
+                                    "status": "BOOK",
+                                    "bank_transaction_code": {
+                                        "domain": null,
+                                        "proprietary": {
+                                            "code": "V08",
+                                            "issuer": ""
+                                        }
+                                    },
+                                    "charges": null,
+                                    "transaction_details": [
+                                        {
+                                            "credit_debit_indicator": "CRDT",
+                                            "reference": {
+                                                "message_id": null,
+                                                "account_servicer_reference": null,
+                                                "payment_information_id": null,
+                                                "instruction_id": null,
+                                                "end_to_end_id": "E2E-053-V08-TXNOAMT",
+                                                "uuid_end_to_end_reference": null,
+                                                "transaction_id": null,
+                                                "mandate_id": null,
+                                                "cheque_number": null,
+                                                "clearing_system_reference": null,
+                                                "account_owner_transaction_id": null,
+                                                "account_servicer_transaction_id": null,
+                                                "market_infrastructure_transaction_id": null,
+                                                "processing_id": null,
+                                                "proprietaries": []
+                                            },
+                                            "related_parties": [
+                                                {
+                                                    "role": "debtor",
+                                                    "name": "Example 053-V08-TXNOAMT Corp",
+                                                    "address": null,
+                                                    "identification": null,
+                                                    "account": null
+                                                }
+                                            ],
+                                            "related_agents": [],
+                                            "remittance_information": null,
+                                            "related_dates": null,
+                                            "return_information": null,
+                                            "additional_transaction_information": null,
+                                            "bank_transaction_code": {
+                                                "domain": null,
+                                                "proprietary": null
+                                            },
+                                            "charges": null,
+                                            "amount_details": null,
+                                            "amount": null
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "entry_iterator_count": 1,
+                    "entry_iterator_record_ids": [
+                        "053-V08-TXNOAMT"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "camt053-v04-txdetails-without-amount-rejected",
+            "out": {
+                "ok": false,
+                "error_class": "Genkgo\\Camt\\Exception\\InvalidMessageException"
+            }
         }
     ]
 }

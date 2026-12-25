@@ -8,6 +8,9 @@ use crate::error::CamtError;
 ///
 /// Structure notation follows ISO 13616: `<len>!n` (digits), `<len>!a` (uppercase ASCII letters),
 /// `<len>!c` (uppercase ASCII alphanumeric).
+///
+/// Provenance: the SWIFT IBAN Registry as shipped in `jschaedl/iban-validation` v3.1.0
+/// (`Resource/iban_registry.php`, registry release 202609r103), MIT licensed; see `NOTICE`.
 const IBAN_REGISTRY: &[(&str, usize, &str)] = &[
     ("AD", 24, "4!n4!n12!c"),
     ("AE", 23, "3!n16!n"),
@@ -100,12 +103,19 @@ const IBAN_REGISTRY: &[(&str, usize, &str)] = &[
     ("YE", 30, "4!a4!n18!c"),
 ];
 
-/// Normalises an IBAN input by stripping ASCII whitespace and uppercasing ASCII letters.
+/// Normalises an IBAN as `Iban\Validation\Iban::getNormalizedIban()` does: trims, uppercases ASCII
+/// letters, drops a leading `IBAN` or `IIBAN`, then drops every character that is not an ASCII
+/// letter or digit (so spaces, dashes and dots in printed forms disappear).
 #[must_use]
 fn normalize_iban(raw: &str) -> String {
-    raw.chars()
-        .filter(|c| !c.is_ascii_whitespace())
-        .map(|c| c.to_ascii_uppercase())
+    let upper = crate::php::trim(raw).to_ascii_uppercase();
+    let body = upper
+        .strip_prefix("IIBAN")
+        .or_else(|| upper.strip_prefix("IBAN"))
+        .unwrap_or(&upper);
+    body.bytes()
+        .filter(|b| b.is_ascii_alphanumeric())
+        .map(char::from)
         .collect()
 }
 
@@ -177,8 +187,9 @@ pub struct Iban {
 impl Iban {
     /// Parses, validates, and normalises an IBAN string.
     ///
-    /// Whitespace is stripped and ASCII letters are uppercased, matching
-    /// `Genkgo\Camt\Iban::__construct()`.
+    /// Like `Genkgo\Camt\Iban::__construct()`: a leading `IBAN` or `IIBAN` is dropped, separators
+    /// such as spaces and dashes are removed, ASCII letters are uppercased, and the result must
+    /// pass the registry, length, BBAN structure and mod-97 checks.
     ///
     /// # Errors
     ///
@@ -238,7 +249,8 @@ impl Iban {
         &self.normalized[4..]
     }
 
-    /// Compares this IBAN with a raw IBAN string after normalisation (`Genkgo\Camt\Iban::equals()`).
+    /// Compares this IBAN with a raw IBAN string after normalisation (`Genkgo\Camt\Iban::equals()`),
+    /// so a printed form with spaces or an `IBAN` prefix compares equal to the electronic form.
     #[must_use]
     pub fn equals(&self, other: &str) -> bool {
         normalize_iban(other) == self.normalized

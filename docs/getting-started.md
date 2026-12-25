@@ -5,7 +5,7 @@ Install `laravel-rust-camt`, parse an ISO 20022 CAMT XML statement in a few line
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024)
-- Laravel for Rust `0.3` if you use the adapter crate (omit it by depending on `laravel-rust-camt-core` directly)
+- Laravel for Rust `0.5` if you use the adapter crate (omit it by depending on `laravel-rust-camt-core` directly)
 
 ## Installation
 

@@ -72,7 +72,7 @@ fn types_are_send_and_sync() {
 }
 
 #[test]
-fn config_from_env_applies_overrides_and_ignores_invalid_values() {
+fn config_from_env_applies_overrides_and_leaves_the_default_for_an_invalid_value() {
     let env = Env::from_iter([
         ("CAMT_XSD_VALIDATION", "false".to_owned()),
         ("CAMT_MAX_XML_BYTES", "2097152".to_owned()),
@@ -91,6 +91,32 @@ fn config_from_env_applies_overrides_and_ignores_invalid_values() {
     );
     assert_eq!(cfg.config.limits().max_entries_per_record, 1000);
     assert_eq!(cfg.config.limits().max_total_entries, 5000);
+
+    // The framework records the invalid value, and an application that starts with it refuses to.
+    let error = env.validate().expect_err("invalid CAMT_MAX_ELEMENTS");
+    assert!(
+        error
+            .to_string()
+            .contains("`CAMT_MAX_ELEMENTS` is set to `not-a-number`"),
+        "{error}"
+    );
+}
+
+#[test]
+fn an_invalid_limit_stops_the_application_from_starting() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let error = Application::configure()
+        .replace_env(Env::from_iter([
+            ("APP_BASE_PATH", dir.path().to_string_lossy().into_owned()),
+            ("APP_ENV", "testing".to_owned()),
+            ("CAMT_MAX_TOTAL_ENTRIES", "many".to_owned()),
+        ]))
+        .with_providers(|providers| {
+            providers.add(CamtServiceProvider);
+        })
+        .try_create()
+        .expect_err("an invalid CAMT variable");
+    assert!(error.to_string().contains("CAMT_MAX_TOTAL_ENTRIES"), "{error}");
 }
 
 #[tokio::test]
