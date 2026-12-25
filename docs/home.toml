@@ -1,6 +1,6 @@
 tagline = "Rust port of genkgo/camt for parsing ISO 20022 CAMT bank statements, reports, and notifications."
 lead = "Parse camt.052 account reports, camt.053 statements, and camt.054 debit/credit notifications across all 12 versions supported by genkgo/camt 2.11.0, with exact integer money, built-in ISO 13616 IBAN validation, XXE rejection, and a Laravel for Rust adapter."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-camt laravel-rust-camt"
+install = "cargo add laravel-rust-camt@0.1"
 
 [[feature]]
 title = "All 12 CAMT versions"

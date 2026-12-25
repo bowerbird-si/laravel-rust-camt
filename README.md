@@ -1,20 +1,18 @@
 # laravel-rust-camt
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-camt/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-camt/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/camt/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20145%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-camt/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-camt/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-camt?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-camt) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-camt?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-camt) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20145%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`genkgo/camt`](https://github.com/genkgo/camt): parse ISO 20022 CAMT bank-to-customer XML messages (`camt.052`, `camt.053`, and `camt.054`) into statements, reports, notifications, entries, and transaction details.
 
 It matches the behaviour of `genkgo/camt` 2.11.0 on Laravel for Rust, verified against PHP-generated parity fixtures, with exact `i128` minor-unit money, built-in ISO 13616 IBAN validation, XXE/DTD rejection, and configurable parser limits.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-camt = { git = "https://github.com/bowerbird-si/laravel-rust-camt" }
+laravel-rust-camt = "0.1"
 ```
 
 ```rust
@@ -109,10 +107,16 @@ See [Migrating from PHP](https://oss.bowerbird.si/camt/docs/migrating-from-php/)
 
 ## Installation and configuration
 
-Add the Laravel adapter (which re-exports the core types) or depend directly on `laravel-rust-camt-core` if you do not use Laravel for Rust:
+For a Laravel for Rust application (the service provider, `CamtConfig` and `CamtParser::parse_upload`; the adapter re-exports the core types):
 
 ```sh
-cargo add --git https://github.com/bowerbird-si/laravel-rust-camt laravel-rust-camt
+cargo add laravel-rust-camt@0.1
+```
+
+For the framework-free parser on its own:
+
+```sh
+cargo add laravel-rust-camt-core@0.1
 ```
 
 Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfig` and `CamtParser`. See the [getting started guide](https://oss.bowerbird.si/camt/docs/getting-started/) and [configuration reference](https://oss.bowerbird.si/camt/docs/reference/).

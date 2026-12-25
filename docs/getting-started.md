@@ -9,24 +9,28 @@ Install `laravel-rust-camt`, parse an ISO 20022 CAMT XML statement in a few line
 
 ## Installation
 
-Add `laravel-rust-camt` from Git while the crate is in pre-release:
+Add the adapter crate from crates.io:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-camt laravel-rust-camt
+cargo add laravel-rust-camt@0.1
 ```
 
 Or add the dependency to `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-camt = { git = "https://github.com/bowerbird-si/laravel-rust-camt" }
+laravel-rust-camt = "0.1"
 ```
 
 If you only need the framework-free parser without Laravel or Tokio:
 
+```shellscript
+cargo add laravel-rust-camt-core@0.1
+```
+
 ```toml
 [dependencies]
-laravel-rust-camt-core = { git = "https://github.com/bowerbird-si/laravel-rust-camt" }
+laravel-rust-camt-core = "0.1"
 ```
 
 ## Parse a CAMT statement
