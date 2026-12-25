@@ -151,7 +151,13 @@ fn scan_content(rel: &str, content: &str, violations: &mut Vec<String>) {
         let Some((local, domain)) = token.split_once('@') else {
             continue;
         };
-        if local.is_empty()
+        // `crate@0.1` is an install command: the last label of a domain is never a number.
+        let version = domain
+            .rsplit('.')
+            .next()
+            .is_some_and(|label| label.bytes().all(|b| b.is_ascii_digit()));
+        if version
+            || local.is_empty()
             || domain.is_empty()
             || !domain.contains('.')
             || local.contains('/')
@@ -194,6 +200,7 @@ fn repository_contains_only_synthetic_identifiers() {
         "IBAN validation and the IbanAccount type",
         &mut violations,
     );
+    scan_content("probe", "cargo add laravel-rust-camt@0.1", &mut violations);
     assert!(violations.is_empty(), "{violations:?}");
     assert!(!is_checksum_valid_iban("BE00000000000000"));
     assert!(!is_checksum_valid_iban("NL00XXXX0000000000"));
