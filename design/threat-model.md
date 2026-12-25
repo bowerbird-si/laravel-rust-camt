@@ -56,12 +56,13 @@ Exceeding any limit returns `CamtError::LimitExceeded { limit, max }`.
     resolved through `resolve_xml_entity`, not `resolve_predefined_entity`, so no other crate's
     feature flag can switch HTML entities on.
   - A character reference or raw byte outside XML 1.0's character range (control characters,
-    surrogates, U+FFFE and U+FFFF) is refused in text, CDATA and attribute values.
+    surrogates, U+FFFE and U+FFFF) is refused in text, CDATA sections, attribute values, comments,
+    processing instructions and names.
   - What XML 1.0 keeps out of a well-formed document is refused, as libxml2 refuses it: an XML
     declaration that is not first and once, `xml` as a target in another spelling, a processing
-    instruction whose target is not a name or is not followed by whitespace, a repeated
-    attribute, a raw `<` in an attribute value, `--` in a comment, a tag such as `<Amt//>`, and a
-    second byte order mark.
+    instruction whose target is not a name or is not followed by whitespace, `]]>` in character
+    data, a repeated attribute, a raw `<` in an attribute value, `--` in a comment, a tag such as
+    `<Amt//>`, and a second byte order mark.
   - Schema validation runs purely in Rust without libxml2 or external schema resolution, so no
     network or filesystem lookup can ever be triggered by `xsi:schemaLocation` or `xmlns`.
 

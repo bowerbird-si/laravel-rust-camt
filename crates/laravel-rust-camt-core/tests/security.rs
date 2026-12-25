@@ -630,11 +630,28 @@ fn accepts_the_two_timestamps_xml_schema_allows_beyond_the_ranges() {
         "2024-02-29"
     );
 
-    // The ranges themselves still hold. PHP's parser moves these too; the port refuses
-    // everything beyond the two forms XML Schema allows.
+    // The hour 24 and the second 60 combine with any other field in range, as in PHP.
+    for (value, moment) in [
+        ("2026-06-15T24:00:00Z", "2026-06-16T00:00:00+00:00"),
+        ("2026-06-15T24:30:00Z", "2026-06-16T00:30:00+00:00"),
+        ("2026-06-15T24:00:60Z", "2026-06-16T00:01:00+00:00"),
+        ("2026-06-15T24:59:60Z", "2026-06-16T01:00:00+00:00"),
+        ("2026-06-15T23:59:60Z", "2026-06-16T00:00:00+00:00"),
+    ] {
+        let read = decoder.decode(value).unwrap_or_else(|e| panic!("{value}: {e}"));
+        assert_eq!(read.to_rfc3339(), moment, "{value}");
+    }
+
+    // The ranges themselves still hold, field by field: PHP refuses these too. One of them
+    // alone does not make the others carry.
     for (value, field) in [
         ("2026-06-30T23:59:61Z", "time out of range"),
         ("2026-06-30T25:00:00Z", "time out of range"),
+        ("2026-06-15T25:00:60Z", "time out of range"),
+        ("2026-06-15T47:00:60Z", "time out of range"),
+        ("2026-06-15T12:75:60Z", "time out of range"),
+        ("2026-06-15T24:99:99Z", "time out of range"),
+        ("2026-06-15T12:60:00Z", "time out of range"),
         ("2026-02-30T24:00:00Z", "day out of range for the month"),
     ] {
         let err = decoder.decode(value).expect_err(value);
@@ -759,4 +776,56 @@ fn refuses_what_is_not_well_formed_xml() {
         r#"<Ntry><Amt Ccy="EUR">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BkTxCd><Prtry><Cd>T</Cd></Prtry></BkTxCd><AddtlNtryInf>&nbsp;&copy;&eacute;</AddtlNtryInf></Ntry>"#,
     );
     assert!(reader().read_string(&nbsp).is_err());
+
+    // The same characters in a comment or a processing instruction, a comment that ends with
+    // three hyphens, a target without whitespace after it, `]]>` in character data, and a
+    // control character in a name: libxml2 refuses each, wherever it stands.
+    let inside = |markup: &str| doc.replacen("<BkToCstmrStmt>", &format!("<BkToCstmrStmt>{markup}"), 1);
+    for (name, malformed) in [
+        ("comment before the root", format!("<!-- a\u{1}b -->{doc}")),
+        ("comment in the root", inside("<!-- a\u{1}b -->")),
+        ("comment after the root", format!("{doc}<!-- a\u{1}b -->")),
+        ("comment with a unit separator", inside("<!-- a\u{1F}b -->")),
+        ("processing instruction in the root", inside("<?pi a\u{1}b?>")),
+        (
+            "processing instruction after the root",
+            format!("{doc}<?pi a\u{1}b?>"),
+        ),
+        (
+            "processing instruction without whitespace after its target",
+            inside("<?pi=1?>"),
+        ),
+        ("comment ending with three hyphens", inside("<!-- a --->")),
+        ("]]> in character data", doc.replacen("<MsgId>", "<MsgId>]]>", 1)),
+        (
+            "]]> at the end of character data",
+            doc.replacen("<MsgId>MSG-SEC-01", "<MsgId>MSG-SEC-01]]>", 1),
+        ),
+        (
+            "control character in an element name",
+            doc.replacen("<GrpHdr>", "<Gr\u{1}Hdr>", 1),
+        ),
+        (
+            "control character in an attribute name",
+            doc.replacen("<Amt Ccy=", "<Amt C\u{1}cy=", 1),
+        ),
+    ] {
+        assert!(reader().read_string(&malformed).is_err(), "read: {name}");
+    }
+    // What libxml2 reads: DEL in a comment, a comment that starts with a hyphen or holds `]]>`,
+    // a processing instruction without an instruction or with markup in it, `]]` in character
+    // data, `]]>` in an attribute value, and a CDATA section.
+    for read in [
+        inside("<!-- a\u{7F}b -->"),
+        inside("<!--- a -->"),
+        inside("<!-- a]]>b -->"),
+        inside("<?pi?>"),
+        inside("<?pi a<b&amp;c?>"),
+        doc.replacen("<MsgId>", "<MsgId>]]", 1),
+        doc.replacen("<BkToCstmrStmt>", "<BkToCstmrStmt x=\"a]]>b\">", 1),
+        doc.replacen("<MsgId>", "<MsgId><![CDATA[MSG-SEC-01]]>", 1),
+    ] {
+        let read = reader().read_string(&read);
+        assert!(read.is_ok(), "read: {:?}", read.err().map(|e| e.to_string()));
+    }
 }

@@ -59,17 +59,32 @@ fn local_name(raw: &[u8]) -> Result<String, CamtError> {
         Some((_, rhs)) => rhs,
         None => s,
     };
-    // A name has no whitespace and no slash: `<Amt//>` is not an empty element but no element.
-    if local.is_empty() || local.bytes().any(|b| b == b'/' || b.is_ascii_whitespace()) {
+    // A name has no whitespace, no slash and no character XML keeps out of a document:
+    // `<Amt//>` is not an empty element but no element.
+    if local.is_empty()
+        || local.bytes().any(|b| b == b'/' || b.is_ascii_whitespace())
+        || !s.chars().all(is_xml_char)
+    {
         return Err(CamtError::Xml("malformed element name".to_owned()));
     }
     Ok(local.to_owned())
+}
+
+/// The text of a comment or a processing instruction. It may hold any character XML 1.0 allows
+/// and no other, as libxml2 enforces for PHP.
+fn markup_text(raw: &[u8]) -> Result<&str, CamtError> {
+    let text = std::str::from_utf8(raw).map_err(text_utf8)?;
+    if text.chars().any(|c| !is_xml_char(c)) {
+        return Err(CamtError::Xml("a character that XML does not allow".to_owned()));
+    }
+    Ok(text)
 }
 
 /// Checks a processing instruction, the XML declaration included, from its bytes between `<?` and
 /// `?>`. A target is a name followed by whitespace or the end. The declaration, the target `xml`,
 /// comes first and once; `xml` in any other spelling is reserved, as libxml2 enforces for PHP.
 fn check_processing_instruction(raw: &[u8], events: usize) -> Result<(), CamtError> {
+    markup_text(raw)?;
     let target = raw.split(|b| b.is_ascii_whitespace()).next().unwrap_or_default();
     let is_name_start = |b: u8| b.is_ascii_alphabetic() || b == b'_' || b == b':' || b >= 0x80;
     let is_name_char = |b: u8| is_name_start(b) || b.is_ascii_digit() || b == b'-' || b == b'.';
@@ -112,6 +127,9 @@ fn parse_element_header(e: &BytesStart<'_>, limits: &ParserLimits) -> Result<Xml
         let key = std::str::from_utf8(attr.key.as_ref())
             .map_err(|err| CamtError::Xml(format!("invalid UTF-8 attribute name: {err}")))?
             .to_owned();
+        if !key.chars().all(is_xml_char) {
+            return Err(CamtError::Xml("malformed attribute".to_owned()));
+        }
         let raw_val = std::str::from_utf8(attr.value.as_ref())
             .map_err(|err| CamtError::Xml(format!("invalid UTF-8 attribute value: {err}")))?;
         if raw_val.len() > limits.max_text_bytes {
@@ -285,6 +303,13 @@ pub(crate) fn parse_xml(bytes: &[u8], limits: &ParserLimits) -> Result<XmlElemen
             }
             Ok(Event::Text(t)) => {
                 let raw = std::str::from_utf8(t.as_ref()).map_err(text_utf8)?;
+                // XML 1.0 keeps `]]>` out of character data; in an attribute value and a comment
+                // it may appear.
+                if raw.contains("]]>") {
+                    return Err(CamtError::Xml(
+                        "character data may not hold ]]> in its literal form".to_owned(),
+                    ));
+                }
                 let unescaped = unescape_strict(&normalize_line_ends(raw))?;
                 match stack.last_mut() {
                     Some(top) => append_text(top, &unescaped, limits)?,
@@ -344,11 +369,16 @@ pub(crate) fn parse_xml(bytes: &[u8], limits: &ParserLimits) -> Result<XmlElemen
             Ok(Event::Decl(d)) => check_processing_instruction(d.as_ref(), events)?,
             Ok(Event::PI(pi)) => check_processing_instruction(pi.as_ref(), events)?,
             Ok(Event::Comment(c)) => {
-                // XML 1.0 keeps the string "--" out of comments.
-                if c.as_ref().windows(2).any(|w| w == b"--") {
+                // XML 1.0 keeps every character but its own out of a comment, the string "--", and
+                // a hyphen right before the closing ones.
+                let text = markup_text(c.as_ref())?;
+                if text.contains("--") {
                     return Err(CamtError::Xml(
                         "a comment may not contain two hyphens in a row".to_owned(),
                     ));
+                }
+                if text.ends_with('-') {
+                    return Err(CamtError::Xml("a comment may not end with a hyphen".to_owned()));
                 }
             }
             Ok(Event::Eof) => break,

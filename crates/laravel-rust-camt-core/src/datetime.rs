@@ -266,8 +266,10 @@ fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
 
 /// Places the leap second (`:60`, at any minute) and the hour `24` that XML Schema allows at the
 /// moment they name, as PHP's date parser does: `12:34:60` is the first second of `12:35` and
-/// `24:00:00` the midnight that starts the next day. Anything else out of range, and an impossible
-/// day, is left for [`CamtDateTime::new`] to refuse.
+/// `24:00:00` the midnight that starts the next day. PHP reads an hour up to 24, a minute up to 59
+/// and a second up to 60, whatever the other fields hold (`24:30:00` and `12:34:60` are times;
+/// `25:00:00`, `12:60:00` and `12:34:61` are not). A field beyond its bound, and an impossible
+/// day, is left as it is for [`CamtDateTime::new`] to refuse.
 fn carry_overflow(
     year: i32,
     month: u8,
@@ -276,7 +278,12 @@ fn carry_overflow(
     minute: u8,
     second: u8,
 ) -> (i32, u8, u8, u8, u8, u8) {
-    if (hour != 24 && second != 60) || day > days_in_month(year, month) {
+    if (hour != 24 && second != 60)
+        || hour > 24
+        || minute > 59
+        || second > 60
+        || day > days_in_month(year, month)
+    {
         return (year, month, day, hour, minute, second);
     }
     let mut within_day = i64::from(hour) * 3_600 + i64::from(minute) * 60 + i64::from(second);

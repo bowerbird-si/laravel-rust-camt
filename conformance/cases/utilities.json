@@ -305,6 +305,51 @@
       "id": "date-second-61-error",
       "fn": "date.decode",
       "value": "2026-06-30T23:59:61Z"
+    },
+    {
+      "id": "date-hour-24-minute-30",
+      "fn": "date.decode",
+      "value": "2026-06-15T24:30:00Z"
+    },
+    {
+      "id": "date-hour-24-second-60",
+      "fn": "date.decode",
+      "value": "2026-06-15T24:00:60Z"
+    },
+    {
+      "id": "date-hour-24-minute-59-second-60",
+      "fn": "date.decode",
+      "value": "2026-06-15T24:59:60Z"
+    },
+    {
+      "id": "date-second-60-before-midnight",
+      "fn": "date.decode",
+      "value": "2026-06-15T23:59:60Z"
+    },
+    {
+      "id": "date-hour-25-second-60-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T25:00:60Z"
+    },
+    {
+      "id": "date-hour-47-second-60-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T47:00:60Z"
+    },
+    {
+      "id": "date-minute-75-second-60-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T12:75:60Z"
+    },
+    {
+      "id": "date-minute-60-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T12:60:00Z"
+    },
+    {
+      "id": "date-hour-24-minute-99-second-99-error",
+      "fn": "date.decode",
+      "value": "2026-06-15T24:99:99Z"
     }
   ]
 }

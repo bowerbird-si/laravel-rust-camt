@@ -24,7 +24,7 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # Every case of conformance/cases, across the five files.
-count = 114
+count = 145
 source = "self"
 
 [parity]
@@ -59,7 +59,7 @@ id = "config.xsd_validation"
 upstream = "Config::disableXsdValidation() / Config::getXsdValidation() and XSD validation on decode"
 status = "diverged"
 core = true
-reason = "PHP validates a document with libxml2 against the bundled ISO 20022 XSD files. The port checks the same required elements and value formats in pure Rust, without the XSD files or a C library. It never refuses a document the XSD accepts, except a camt.052 or camt.053 record of the .001.08 formats without CreDtTm, which PHP's own decoders cannot read. It does not check the order of elements, the number of times an element may repeat, maximum text lengths, every lexical form (a lower-case currency code, a status with spaces around it) or that an amount is not negative, so a document PHP rejects with an XSD error may parse. With validation off, the port reads what PHP's decoders read: no balances, an entry without status, a statement without an account."
+reason = "PHP validates a document with libxml2 against the bundled ISO 20022 XSD files. The port checks the same required elements and value formats in pure Rust, without the XSD files or a C library. It never refuses a document the XSD accepts, except a camt.052 or camt.053 record of the .001.08 formats without CreDtTm, which PHP's own decoders cannot read. It does not check the order of elements, the number of times an element may repeat, maximum text lengths, every lexical form (a lower-case currency code, a status with spaces around it, a date-time with a lower-case `t`, a second 60 or an hour 24 that is not midnight, a date where the XSD wants a date-time) or that an amount is not negative, so a document PHP rejects with an XSD error may parse. With validation off, the port reads what PHP's decoders read: no balances, an entry without status, a statement without an account."
 tests = [
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_config_and_reader",
   "crates/laravel-rust-camt-core/tests/conformance.rs::conformance_camt052",
@@ -145,6 +145,10 @@ tests = [
   "crates/laravel-rust-camt-core/tests/security.rs::allows_predefined_xml_entities_and_numeric_char_refs",
   "crates/laravel-rust-camt-core/tests/security.rs::rejects_non_utf8_and_multiple_roots",
   "crates/laravel-rust-camt-core/tests/security.rs::refuses_what_is_not_well_formed_xml",
+  "conformance/cases/camt053.json#camt053-xml-comment-control-char",
+  "conformance/cases/camt053.json#camt053-xml-pi-control-char",
+  "conformance/cases/camt053.json#camt053-xml-cdata-end-in-text",
+  "conformance/cases/camt053.json#camt053-xml-comment-with-del",
   "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_xml_bytes_limit_on_string_and_file",
   "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_depth_limit",
   "crates/laravel-rust-camt-core/tests/security.rs::enforces_max_elements_and_max_entries_limits",
@@ -456,12 +460,24 @@ tests = [
   "conformance/cases/utilities.json#date-leap-second",
   "conformance/cases/utilities.json#date-leap-second-at-noon",
   "conformance/cases/utilities.json#date-hour-24",
+  "conformance/cases/camt053.json#camt053-v02-hour-24-midnight",
+  "conformance/cases/camt053.json#camt053-v02-lenient-hour-24-with-minutes",
+  "conformance/cases/camt053.json#camt053-v02-lenient-second-60",
+  "conformance/cases/utilities.json#date-hour-24-minute-30",
+  "conformance/cases/utilities.json#date-hour-24-second-60",
+  "conformance/cases/utilities.json#date-hour-24-minute-59-second-60",
+  "conformance/cases/utilities.json#date-second-60-before-midnight",
   "conformance/cases/utilities.json#date-from-format",
   "conformance/cases/utilities.json#date-empty-error",
   "conformance/cases/utilities.json#date-invalid-error",
   "conformance/cases/utilities.json#date-hour-25-error",
+  "conformance/cases/utilities.json#date-hour-25-second-60-error",
+  "conformance/cases/utilities.json#date-hour-47-second-60-error",
   "conformance/cases/utilities.json#date-minute-61-error",
+  "conformance/cases/utilities.json#date-minute-75-second-60-error",
+  "conformance/cases/utilities.json#date-minute-60-error",
   "conformance/cases/utilities.json#date-second-61-error",
+  "conformance/cases/utilities.json#date-hour-24-minute-99-second-99-error",
 ]
 
 # --- Entries and Transaction Details ---

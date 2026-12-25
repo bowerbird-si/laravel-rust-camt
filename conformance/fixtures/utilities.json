@@ -428,6 +428,69 @@
                 "ok": false,
                 "error_class": "DateMalformedStringException"
             }
+        },
+        {
+            "id": "date-hour-24-minute-30",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-16T00:30:00+00:00"
+            }
+        },
+        {
+            "id": "date-hour-24-second-60",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-16T00:01:00+00:00"
+            }
+        },
+        {
+            "id": "date-hour-24-minute-59-second-60",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-16T01:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-second-60-before-midnight",
+            "out": {
+                "ok": true,
+                "iso": "2026-06-16T00:00:00+00:00"
+            }
+        },
+        {
+            "id": "date-hour-25-second-60-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-hour-47-second-60-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-minute-75-second-60-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-minute-60-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
+        },
+        {
+            "id": "date-hour-24-minute-99-second-99-error",
+            "out": {
+                "ok": false,
+                "error_class": "DateMalformedStringException"
+            }
         }
     ]
 }
