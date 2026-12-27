@@ -12,7 +12,7 @@ It matches the behaviour of `genkgo/camt` 2.11.0 on Laravel for Rust, verified a
 
 ```toml
 [dependencies]
-laravel-rust-camt = "0.1"
+laravel-rust-camt = "0.2"
 ```
 
 ```rust
@@ -110,13 +110,13 @@ See [Migrating from PHP](https://oss.bowerbird.si/camt/docs/migrating-from-php/)
 For a Laravel for Rust application (the service provider, `CamtConfig` and `CamtParser::parse_upload`; the adapter re-exports the core types):
 
 ```sh
-cargo add laravel-rust-camt@0.1
+cargo add laravel-rust-camt@0.2
 ```
 
 For the framework-free parser on its own:
 
 ```sh
-cargo add laravel-rust-camt-core@0.1
+cargo add laravel-rust-camt-core@0.2
 ```
 
 Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfig` and `CamtParser`. See the [getting started guide](https://oss.bowerbird.si/camt/docs/getting-started/) and [configuration reference](https://oss.bowerbird.si/camt/docs/reference/).
@@ -126,7 +126,7 @@ Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfi
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-camt` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-camt` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 | `laravel-rust-camt-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 

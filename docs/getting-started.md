@@ -5,32 +5,32 @@ Install `laravel-rust-camt`, parse an ISO 20022 CAMT XML statement in a few line
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024)
-- Laravel for Rust `0.5` if you use the adapter crate (omit it by depending on `laravel-rust-camt-core` directly)
+- Laravel for Rust `0.7` if you use the adapter crate (omit it by depending on `laravel-rust-camt-core` directly)
 
 ## Installation
 
 Add the adapter crate from crates.io:
 
 ```shellscript
-cargo add laravel-rust-camt@0.1
+cargo add laravel-rust-camt@0.2
 ```
 
 Or add the dependency to `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-camt = "0.1"
+laravel-rust-camt = "0.2"
 ```
 
 If you only need the framework-free parser without Laravel or Tokio:
 
 ```shellscript
-cargo add laravel-rust-camt-core@0.1
+cargo add laravel-rust-camt-core@0.2
 ```
 
 ```toml
 [dependencies]
-laravel-rust-camt-core = "0.1"
+laravel-rust-camt-core = "0.2"
 ```
 
 ## Parse a CAMT statement
