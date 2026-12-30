@@ -1564,7 +1564,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-camt"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "laravel-rust",
  "laravel-rust-camt-core",
@@ -1575,7 +1575,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-camt-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "quick-xml",
  "serde_json",

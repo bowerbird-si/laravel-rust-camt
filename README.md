@@ -132,7 +132,7 @@ Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfi
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-34 tests · 145 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
+38 tests · 145 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

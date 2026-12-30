@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust.workspace = true
-laravel-rust-camt-core = { version = "0.2.0", path = "../laravel-rust-camt-core" }
+laravel-rust-camt-core = { version = "0.3.0", path = "../laravel-rust-camt-core" }
 tokio = { version = "1", features = ["rt"] }
 
 [dev-dependencies]
