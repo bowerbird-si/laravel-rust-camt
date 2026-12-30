@@ -12,7 +12,7 @@ It matches the behaviour of `genkgo/camt` 2.11.0 on Laravel for Rust, verified a
 
 ```toml
 [dependencies]
-laravel-rust-camt = "0.2"
+laravel-rust-camt = "0.3"
 ```
 
 ```rust
@@ -95,11 +95,12 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-- **Structural schema validation (`config.xsd_validation`):** PHP `genkgo/camt` validates documents with libxml2 against bundled ISO 20022 XSD files. `laravel-rust-camt` runs pure-Rust structural validation covering namespaces, root containers, required elements, cardinalities, and value formats for all 12 supported CAMT versions, without shipping ISO XSD files or linking C libxml2. It never refuses a document the XSD accepts, except a `camt.052` or `camt.053` record of the `.001.08` formats without `<CreDtTm>`, which PHP's own decoders cannot read. It does not check the order of elements, the number of times an element may repeat, maximum text lengths, every lexical form, or that an amount is not negative, so a document PHP rejects with an XSD error may parse. Call `Config::disable_xsd_validation()` to skip schema validation, matching PHP.
+- XML amounts may start with `+`, including credits that PHP refuses. The standalone money parser still rejects a leading plus.
+- **Structural validation.** Strict mode checks required fields, group header order and counts, header text lengths, copy codes and the date syntax of creation times, periods, balances and entry dates. It does not validate every nested sequence, length or code list. PHP uses the full ISO 20022 schemas. The .001.08 schemas allow a missing record CreDtTm even for reports and statements, where PHP requires it. The reader follows the schemas.
 - **Exact decimal money:** Replaces `moneyphp/money` with `Money` backed by `i128` minor units, the same amount syntax, and the ISO 4217 currency subunit scales (0, 2, 3, or 4 decimal places). Debit (`DBIT`) negation flips the sign exactly where PHP multiplies through a float, which rounds amounts with more than 14 significant digits. An empty amount is an error where PHP, with validation off, returns zero.
 - **Built-in IBAN validation:** Replaces `jschaedl/iban-validation` with an ISO 13616 validator over the same 89 registered countries (length, BBAN structure, and mod-97 checksum) and the same normalisation: a leading `IBAN` and separators such as spaces and dashes are dropped.
 - **ISO 8601 dates only:** `DateDecoder` accepts ISO dates and date-times and refuses impossible dates such as `2026-02-30`; PHP's `DateTimeImmutable` accepts many formats and moves an impossible date to a later day.
-- **Untrusted XML hardening:** Rejects every `<!DOCTYPE ...>` declaration, every entity reference but XML's five predefined ones and character references, characters XML 1.0 forbids, content outside the root element, and markup that is not well-formed (an XML declaration that is not first, a repeated attribute, a comment with `--`). UTF-8 input only: PHP also reads other declared encodings. `ParserLimits` bound XML bytes, element depth, element count, text length, records, balances, entries, transaction details, and charges.
+- **Untrusted XML hardening:** Rejects every `<!DOCTYPE ...>` declaration, every entity reference but XML's five predefined ones and character references, characters XML 1.0 forbids, content outside the root element, and markup that is not well-formed (an XML declaration that is not first, a repeated attribute, a comment with `--`). The reader accepts UTF-8 by default and declared US-ASCII or ISO-8859-1. The input and the converted UTF-8 document must each fit the byte limit. `ParserLimits` bound XML bytes, element depth, element count, text length, records, balances, entries, transaction details, and charges.
 - **Errors carry no statement values:** PHP's exception messages quote the IBAN or amount that failed; `CamtError` names the rule and the element only.
 - **Laravel integration:** Provides `CamtServiceProvider`, `CamtConfig` (with `CAMT_*` environment overrides), thread-safe `CamtParser`, and async `parse_upload` running file I/O on Tokio's blocking pool.
 
@@ -110,13 +111,13 @@ See [Migrating from PHP](https://oss.bowerbird.si/camt/docs/migrating-from-php/)
 For a Laravel for Rust application (the service provider, `CamtConfig` and `CamtParser::parse_upload`; the adapter re-exports the core types):
 
 ```sh
-cargo add laravel-rust-camt@0.2
+cargo add laravel-rust-camt@0.3
 ```
 
 For the framework-free parser on its own:
 
 ```sh
-cargo add laravel-rust-camt-core@0.2
+cargo add laravel-rust-camt-core@0.3
 ```
 
 Register `CamtServiceProvider` on your `laravel::Application` to bind `CamtConfig` and `CamtParser`. See the [getting started guide](https://oss.bowerbird.si/camt/docs/getting-started/) and [configuration reference](https://oss.bowerbird.si/camt/docs/reference/).

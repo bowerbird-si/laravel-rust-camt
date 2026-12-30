@@ -11,7 +11,7 @@
 //! - Keeps statement values out of its errors: a [`CamtError`] names the rule and the element, never an
 //!   amount, an IBAN, a date or a name from the document.
 //!
-//! The message types derive `Debug`, which prints every field: do not log it for a real statement.
+//! Message types redact statement values in `Debug`. Explicit field access and `Display` expose values.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
@@ -19,6 +19,7 @@
 mod config;
 mod currency;
 mod datetime;
+mod encoding;
 mod error;
 mod format;
 mod iban;
@@ -49,3 +50,52 @@ pub use model::{
 };
 pub use money::{CreditDebitIndicator, Money};
 pub use reader::Reader;
+
+macro_rules! redacted_debug {
+    ($($name:ident $(<$life:lifetime>)?),+ $(,)?) => {
+        $(impl std::fmt::Debug for $name $(<$life>)? {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str(concat!(stringify!($name), " { … }"))
+            }
+        })+
+    };
+}
+redacted_debug!(
+    Message,
+    EntryRef<'_>,
+    EntryIterator<'_>,
+    GroupHeader,
+    OriginalBusinessQuery,
+    Pagination,
+    Recipient,
+    Address,
+    ContactDetails,
+    Identification,
+    OrganisationIdentification,
+    PrivateIdentification,
+    Record,
+    Account,
+    Balance,
+    Entry,
+    BankTransactionCode,
+    DomainBankTransactionCode,
+    DomainFamilyBankTransactionCode,
+    ProprietaryBankTransactionCode,
+    Charges,
+    ChargesRecord,
+    EntryTransactionDetail,
+    Reference,
+    ProprietaryReference,
+    RelatedParty,
+    RelatedAgent,
+    RemittanceInformation,
+    UnstructuredRemittanceInformation,
+    StructuredRemittanceInformation,
+    CreditorReferenceInformation,
+    RelatedDates,
+    ReturnInformation,
+    AdditionalTransactionInformation,
+    Money,
+    Iban,
+    CamtDateTime,
+);

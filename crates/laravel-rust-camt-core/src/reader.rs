@@ -8,8 +8,7 @@ use crate::config::Config;
 use crate::datetime::{CamtDateTime, DateDecoder};
 use crate::error::CamtError;
 use crate::format::{MessageFormat, MessageKind};
-use crate::iban::Iban;
-use crate::limits::ParserLimits;
+
 use crate::model::{
     Account, AdditionalTransactionInformation, Address, Balance, BalanceType, BankTransactionCode, Charges,
     ChargesRecord, ContactDetails, CreditorReferenceInformation, DomainBankTransactionCode,
@@ -64,13 +63,13 @@ impl Reader {
     /// # Errors
     ///
     /// Returns [`CamtError`] if the XML is empty, malformed, contains forbidden DTDs/entities,
-    /// exceeds configured [`ParserLimits`], uses an unconfigured namespace, fails schema
+    /// exceeds configured [`crate::ParserLimits`], uses an unconfigured namespace, fails schema
     /// validation, or contains invalid IBANs, amounts, or dates.
     pub fn read_string(&mut self, xml: &str) -> Result<Message, CamtError> {
         self.read_bytes(xml.as_bytes())
     }
 
-    /// Parses raw UTF-8 CAMT XML bytes.
+    /// Parses raw CAMT XML bytes.
     ///
     /// # Errors
     ///
@@ -84,10 +83,10 @@ impl Reader {
         self.message_format = Some(format);
 
         if self.config.xsd_validation() {
-            validate_document(&doc, format)?;
+            validate_document(&self.config, &doc, format)?;
         }
 
-        decode_message(&doc, format, limits)
+        decode_message(&doc, format, &self.config)
     }
 
     /// Reads a CAMT XML file from disk with bounded size enforcement (`Reader::readFile()`).
@@ -126,11 +125,7 @@ impl Reader {
     }
 }
 
-fn decode_message(
-    doc: &XmlElement,
-    format: MessageFormat,
-    limits: &ParserLimits,
-) -> Result<Message, CamtError> {
+fn decode_message(doc: &XmlElement, format: MessageFormat, config: &Config) -> Result<Message, CamtError> {
     let root_name = format.root_element_name();
     let root = doc
         .child(root_name)
@@ -138,7 +133,7 @@ fn decode_message(
 
     let date_decoder = DateDecoder::new();
     let group_header = decode_group_header(root, format, &date_decoder)?;
-    let records = decode_records(root, format, &date_decoder, limits)?;
+    let records = decode_records(root, format, &date_decoder, config)?;
 
     Ok(Message {
         format,
@@ -368,7 +363,7 @@ fn decode_records(
     root: &XmlElement,
     format: MessageFormat,
     date_decoder: &DateDecoder,
-    limits: &ParserLimits,
+    config: &Config,
 ) -> Result<Vec<Record>, CamtError> {
     let (record_tag, record_kind, pg_tag, addtl_tag, has_balances) = match format.kind() {
         MessageKind::Camt052 => ("Rpt", RecordKind::Report, "RptPgntn", "AddtlRptInf", true),
@@ -386,15 +381,19 @@ fn decode_records(
     let mut total_entries = 0usize;
 
     for xml_rec in root.children_named(record_tag) {
-        if records.len() >= limits.max_records {
+        if records.len() >= config.limits().max_records {
             return Err(CamtError::LimitExceeded {
                 limit: "max_records",
-                max: limits.max_records,
+                max: config.limits().max_records,
             });
         }
 
         let id = xml_rec.child_text("Id").unwrap_or("").to_owned();
-        let created_on = if record_kind == RecordKind::Notification {
+        let created_on = if matches!(format, MessageFormat::Camt052V08 | MessageFormat::Camt053V08)
+            && xml_rec.child("CreDtTm").is_none()
+        {
+            None
+        } else if record_kind == RecordKind::Notification {
             let raw = xml_rec.child_text("CreDtTm").unwrap_or("");
             if raw.is_empty() {
                 None
@@ -406,7 +405,7 @@ fn decode_records(
             Some(date_decoder.decode(raw)?)
         };
 
-        let account = decode_record_account(xml_rec, format)?;
+        let account = decode_record_account(config, xml_rec, format)?;
         let pagination = xml_rec.child(pg_tag).map(decode_pagination);
         let additional_information = xml_rec.child(addtl_tag).map(|c| c.text.clone());
         let electronic_sequence_number = xml_rec.child("ElctrncSeqNb").map(|c| c.text.clone());
@@ -422,12 +421,12 @@ fn decode_records(
         };
 
         let balances = if has_balances {
-            decode_balances(xml_rec, date_decoder, limits)?
+            decode_balances(xml_rec, date_decoder, config)?
         } else {
             Vec::new()
         };
 
-        let entries = decode_entries(xml_rec, format, date_decoder, limits, &mut total_entries)?;
+        let entries = decode_entries(xml_rec, format, date_decoder, config, &mut total_entries)?;
 
         records.push(Record {
             kind: record_kind,
@@ -449,13 +448,17 @@ fn decode_records(
     Ok(records)
 }
 
-fn decode_record_account(xml_rec: &XmlElement, format: MessageFormat) -> Result<Account, CamtError> {
+fn decode_record_account(
+    config: &Config,
+    xml_rec: &XmlElement,
+    format: MessageFormat,
+) -> Result<Account, CamtError> {
     let acct = xml_rec.child("Acct");
     let id = acct.and_then(|acct| acct.child("Id"));
 
     if let Some(iban_el) = id.and_then(|id| id.child("IBAN")) {
         let name = acct.and_then(|acct| acct.child("Nm")).map(|c| c.text.clone());
-        let iban = Iban::parse(&iban_el.text)?;
+        let iban = config.parse_iban(&iban_el.text)?;
         return Ok(Account::Iban { iban, name });
     }
 
@@ -491,6 +494,7 @@ fn decode_record_account(xml_rec: &XmlElement, format: MessageFormat) -> Result<
 }
 
 fn decode_related_party_account(
+    config: &Config,
     xml_acct: Option<&XmlElement>,
     format: MessageFormat,
 ) -> Result<Option<Account>, CamtError> {
@@ -505,7 +509,7 @@ fn decode_related_party_account(
         // In camt.053 PHP skips empty <IBAN></IBAN> and checks <Othr>.
         if format.kind() != MessageKind::Camt053 || !iban_el.text.is_empty() {
             let name = acct.child("Nm").map(|c| c.text.clone());
-            let iban = Iban::parse(&iban_el.text)?;
+            let iban = config.parse_iban(&iban_el.text)?;
             return Ok(Some(Account::Iban { iban, name }));
         }
     }
@@ -553,14 +557,14 @@ fn decode_other_account(othr: &XmlElement) -> Account {
 fn decode_balances(
     xml_rec: &XmlElement,
     date_decoder: &DateDecoder,
-    limits: &ParserLimits,
+    config: &Config,
 ) -> Result<Vec<Balance>, CamtError> {
     let mut balances = Vec::new();
     for xml_bal in xml_rec.children_named("Bal") {
-        if balances.len() >= limits.max_balances_per_record {
+        if balances.len() >= config.limits().max_balances_per_record {
             return Err(CamtError::LimitExceeded {
                 limit: "max_balances_per_record",
-                max: limits.max_balances_per_record,
+                max: config.limits().max_balances_per_record,
             });
         }
         let amt_el = xml_bal
@@ -569,7 +573,7 @@ fn decode_balances(
         let ind = xml_bal
             .child_text("CdtDbtInd")
             .and_then(CreditDebitIndicator::from_code);
-        let amount = decode_money(amt_el, ind)?;
+        let amount = decode_money(config, amt_el, ind)?;
 
         let dt_el = xml_bal
             .child("Dt")
@@ -595,22 +599,22 @@ fn decode_entries(
     xml_rec: &XmlElement,
     format: MessageFormat,
     date_decoder: &DateDecoder,
-    limits: &ParserLimits,
+    config: &Config,
     total_entries: &mut usize,
 ) -> Result<Vec<Entry>, CamtError> {
     let mut entries = Vec::new();
 
     for (index, xml_entry) in xml_rec.children_named("Ntry").enumerate() {
-        if entries.len() >= limits.max_entries_per_record {
+        if entries.len() >= config.limits().max_entries_per_record {
             return Err(CamtError::LimitExceeded {
                 limit: "max_entries_per_record",
-                max: limits.max_entries_per_record,
+                max: config.limits().max_entries_per_record,
             });
         }
-        if *total_entries >= limits.max_total_entries {
+        if *total_entries >= config.limits().max_total_entries {
             return Err(CamtError::LimitExceeded {
                 limit: "max_total_entries",
-                max: limits.max_total_entries,
+                max: config.limits().max_total_entries,
             });
         }
         *total_entries += 1;
@@ -621,7 +625,7 @@ fn decode_entries(
         let cdt_dbt = xml_entry
             .child_text("CdtDbtInd")
             .and_then(CreditDebitIndicator::from_code);
-        let amount = decode_money(amt_el, cdt_dbt)?;
+        let amount = decode_money(config, amt_el, cdt_dbt)?;
 
         let booking_date = match xml_entry.child("BookgDt") {
             Some(el) => Some(decode_date_choice(el, date_decoder)?),
@@ -665,12 +669,12 @@ fn decode_entries(
         let status = read_status(xml_entry);
         let bank_transaction_code = xml_entry.child("BkTxCd").map(decode_bank_transaction_code);
         let charges = match xml_entry.child("Chrgs") {
-            Some(el) => Some(decode_charges(el, limits)?),
+            Some(el) => Some(decode_charges(el, config)?),
             None => None,
         };
 
         let transaction_details =
-            decode_transaction_details(xml_entry, cdt_dbt, format, date_decoder, limits)?;
+            decode_transaction_details(xml_entry, cdt_dbt, format, date_decoder, config)?;
 
         entries.push(Entry {
             index,
@@ -727,24 +731,24 @@ fn decode_bank_transaction_code(el: &XmlElement) -> BankTransactionCode {
     BankTransactionCode { domain, proprietary }
 }
 
-fn decode_charges(el: &XmlElement, limits: &ParserLimits) -> Result<Charges, CamtError> {
+fn decode_charges(el: &XmlElement, config: &Config) -> Result<Charges, CamtError> {
     let total_charges_and_tax_amount = match el.child("TtlChrgsAndTaxAmt") {
-        Some(amt) => Some(decode_money(amt, None)?),
+        Some(amt) => Some(decode_money(config, amt, None)?),
         None => None,
     };
 
     let mut records = Vec::new();
     for rcrd in el.children_named("Rcrd") {
-        if records.len() >= limits.max_charges_per_block {
+        if records.len() >= config.limits().max_charges_per_block {
             return Err(CamtError::LimitExceeded {
                 limit: "max_charges_per_block",
-                max: limits.max_charges_per_block,
+                max: config.limits().max_charges_per_block,
             });
         }
         let ind_raw = rcrd.child_text("CdtDbtInd");
         let ind = ind_raw.and_then(CreditDebitIndicator::from_code);
         let amount = match rcrd.child("Amt") {
-            Some(amt) => Some(decode_money(amt, ind)?),
+            Some(amt) => Some(decode_money(config, amt, ind)?),
             None => None,
         };
         let charges_included_indicator = ind_raw == Some("true");
@@ -773,7 +777,7 @@ fn decode_transaction_details(
     entry_cdt_dbt: Option<CreditDebitIndicator>,
     format: MessageFormat,
     date_decoder: &DateDecoder,
-    limits: &ParserLimits,
+    config: &Config,
 ) -> Result<Vec<EntryTransactionDetail>, CamtError> {
     let mut details = Vec::new();
     let Some(ntry_dtls) = xml_entry.child("NtryDtls") else {
@@ -781,15 +785,15 @@ fn decode_transaction_details(
     };
 
     for xml_detail in ntry_dtls.children_named("TxDtls") {
-        if details.len() >= limits.max_transaction_details_per_entry {
+        if details.len() >= config.limits().max_transaction_details_per_entry {
             return Err(CamtError::LimitExceeded {
                 limit: "max_transaction_details_per_entry",
-                max: limits.max_transaction_details_per_entry,
+                max: config.limits().max_transaction_details_per_entry,
             });
         }
 
         let reference = xml_detail.child("Refs").map(decode_reference);
-        let related_parties = decode_related_parties(xml_detail, format, date_decoder)?;
+        let related_parties = decode_related_parties(config, xml_detail, format, date_decoder)?;
         let related_agents = decode_related_agents(xml_detail, format);
         let remittance_information = xml_detail.child("RmtInf").map(decode_remittance_info);
         let related_dates = match xml_detail.child("RltdDts").and_then(|rd| rd.child("AccptncDtTm")) {
@@ -823,7 +827,7 @@ fn decode_transaction_details(
         );
 
         let charges = match xml_detail.child("Chrgs") {
-            Some(el) => Some(decode_charges(el, limits)?),
+            Some(el) => Some(decode_charges(el, config)?),
             None => None,
         };
 
@@ -832,12 +836,12 @@ fn decode_transaction_details(
             .and_then(|ad| ad.child("TxAmt"))
             .and_then(|ta| ta.child("Amt"))
         {
-            Some(amt) => Some(decode_money(amt, entry_cdt_dbt)?),
+            Some(amt) => Some(decode_money(config, amt, entry_cdt_dbt)?),
             None => None,
         };
 
         let amount = match xml_detail.child("Amt") {
-            Some(amt) => Some(decode_money(amt, entry_cdt_dbt)?),
+            Some(amt) => Some(decode_money(config, amt, entry_cdt_dbt)?),
             None => None,
         };
 
@@ -889,6 +893,7 @@ fn decode_reference(refs: &XmlElement) -> Reference {
 }
 
 fn decode_related_parties(
+    config: &Config,
     xml_detail: &XmlElement,
     format: MessageFormat,
     date_decoder: &DateDecoder,
@@ -899,6 +904,7 @@ fn decode_related_parties(
         // Cdtr, UltmtCdtr, Dbtr, UltmtDbtr.
         if let Some(cdtr) = rp.child("Cdtr") {
             parties.push(decode_single_related_party(
+                config,
                 cdtr,
                 RelatedPartyRole::Creditor,
                 rp.child("CdtrAcct"),
@@ -908,6 +914,7 @@ fn decode_related_parties(
         }
         if let Some(ult_cdtr) = rp.child("UltmtCdtr") {
             parties.push(decode_single_related_party(
+                config,
                 ult_cdtr,
                 RelatedPartyRole::UltimateCreditor,
                 None,
@@ -917,6 +924,7 @@ fn decode_related_parties(
         }
         if let Some(dbtr) = rp.child("Dbtr") {
             parties.push(decode_single_related_party(
+                config,
                 dbtr,
                 RelatedPartyRole::Debtor,
                 rp.child("DbtrAcct"),
@@ -926,6 +934,7 @@ fn decode_related_parties(
         }
         if let Some(ult_dbtr) = rp.child("UltmtDbtr") {
             parties.push(decode_single_related_party(
+                config,
                 ult_dbtr,
                 RelatedPartyRole::UltimateDebtor,
                 None,
@@ -938,6 +947,7 @@ fn decode_related_parties(
 }
 
 fn decode_single_related_party(
+    config: &Config,
     xml_party: &XmlElement,
     role: RelatedPartyRole,
     xml_account: Option<&XmlElement>,
@@ -966,7 +976,7 @@ fn decode_single_related_party(
         None
     };
 
-    let account = decode_related_party_account(xml_account, format)?;
+    let account = decode_related_party_account(config, xml_account, format)?;
 
     Ok(RelatedParty {
         role,
@@ -1055,9 +1065,13 @@ fn decode_remittance_info(rmt: &XmlElement) -> RemittanceInformation {
     info
 }
 
-fn decode_money(amt_el: &XmlElement, indicator: Option<CreditDebitIndicator>) -> Result<Money, CamtError> {
+fn decode_money(
+    config: &Config,
+    amt_el: &XmlElement,
+    indicator: Option<CreditDebitIndicator>,
+) -> Result<Money, CamtError> {
     let ccy = amt_el.attr("Ccy").unwrap_or("");
-    Money::from_decimal(&amt_el.text, ccy, indicator)
+    config.xml_money(&amt_el.text, ccy, indicator)
 }
 
 fn decode_date_choice(el: &XmlElement, date_decoder: &DateDecoder) -> Result<CamtDateTime, CamtError> {

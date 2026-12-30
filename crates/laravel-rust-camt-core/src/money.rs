@@ -53,7 +53,7 @@ impl fmt::Display for CreditDebitIndicator {
 ///
 /// Replaces `Money\Money` and `Genkgo\Camt\Util\MoneyFactory` from PHP `genkgo/camt`
 /// using exact integer arithmetic (`i128`) with zero floating-point operations.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Money {
     amount: i128,
     currency: String,
@@ -99,6 +99,15 @@ impl Money {
         currency: &str,
         indicator: Option<CreditDebitIndicator>,
     ) -> Result<Self, CamtError> {
+        Self::parse_with(raw, currency, indicator, None)
+    }
+
+    pub(crate) fn parse_with(
+        raw: &str,
+        currency: &str,
+        indicator: Option<CreditDebitIndicator>,
+        config: Option<&crate::Config>,
+    ) -> Result<Self, CamtError> {
         let trimmed = crate::php::trim(raw);
         if trimmed.is_empty() {
             return Err(CamtError::InvalidMoney("empty amount".to_owned()));
@@ -123,8 +132,9 @@ impl Money {
         }
 
         let currency = currency.to_ascii_uppercase();
-        let subunit =
-            iso_currency_subunit(&currency).ok_or_else(|| CamtError::UnknownCurrency(currency.clone()))?;
+        let subunit = iso_currency_subunit(&currency)
+            .or_else(|| config?.currencies.get(&currency).copied())
+            .ok_or_else(|| CamtError::UnknownCurrency(currency.clone()))?;
 
         let mut magnitude: u128 = 0;
         for b in int_part.bytes() {

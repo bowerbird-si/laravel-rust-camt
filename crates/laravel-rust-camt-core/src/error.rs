@@ -50,10 +50,10 @@ pub enum CamtError {
     #[error("empty CAMT document")]
     EmptyDocument,
 
-    /// The XML input was malformed, contained a forbidden DTD/external entity, or failed UTF-8 decoding.
+    /// The XML input was malformed, contained a forbidden DTD/external entity, or failed character decoding.
     ///
     /// The text names the rule that failed; what it repeats of the document is cut short.
-    #[error("invalid XML: {}", .0)]
+    #[error("malformed CAMT XML")]
     Xml(String),
 
     /// The document namespace did not match any configured [`crate::MessageFormat`].

@@ -9,7 +9,7 @@ use crate::iban::Iban;
 use crate::money::{CreditDebitIndicator, Money};
 
 /// A parsed ISO 20022 CAMT message (`Genkgo\Camt\DTO\Message`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Message {
     /// The detected CAMT format version.
@@ -50,7 +50,7 @@ impl Message {
 /// An entry paired with a reference to the [`Record`] that owns it.
 ///
 /// Mirrors `Entry::getRecord()` during iteration with `Genkgo\Camt\Iterator\EntryIterator`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct EntryRef<'a> {
     record: &'a Record,
     entry: &'a Entry,
@@ -71,7 +71,7 @@ impl<'a> EntryRef<'a> {
 }
 
 /// Flattens entries across all records in a [`Message`] (`Genkgo\Camt\Iterator\EntryIterator`).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct EntryIterator<'a> {
     records: &'a [Record],
     record_idx: usize,
@@ -109,7 +109,7 @@ impl<'a> Iterator for EntryIterator<'a> {
 }
 
 /// Message-level group header (`Genkgo\Camt\DTO\GroupHeader` and `Camt054\DTO\V04\GroupHeader`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct GroupHeader {
     /// Point-to-point message identifier (`MsgId`).
@@ -128,7 +128,7 @@ pub struct GroupHeader {
 
 /// Original business query details in `camt.054` v04/v08 group headers
 /// (`Genkgo\Camt\Camt054\DTO\V04\OriginalBusinessQuery`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct OriginalBusinessQuery {
     /// Original query message identifier (`MsgId`).
@@ -140,7 +140,7 @@ pub struct OriginalBusinessQuery {
 }
 
 /// Message or record pagination (`Genkgo\Camt\DTO\Pagination`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Pagination {
     /// Page number (`PgNb`).
@@ -150,7 +150,7 @@ pub struct Pagination {
 }
 
 /// Message recipient (`Genkgo\Camt\DTO\Recipient`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Recipient {
     /// Recipient name (`Nm`).
@@ -166,7 +166,7 @@ pub struct Recipient {
 }
 
 /// Structured and/or unstructured postal address (`Genkgo\Camt\DTO\Address`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Address {
     /// ISO 3166-1 alpha-2 country code (`Ctry`).
@@ -190,7 +190,7 @@ pub struct Address {
 }
 
 /// Contact details for a message recipient (`Genkgo\Camt\DTO\ContactDetails`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ContactDetails {
     /// Name prefix (`NmPrfx`).
@@ -210,7 +210,7 @@ pub struct ContactDetails {
 }
 
 /// Party identification (`Genkgo\Camt\DTO\Identification`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Identification {
     /// Organisation identification (`OrgId`).
@@ -231,7 +231,7 @@ impl Identification {
 }
 
 /// Organisation identification (`Genkgo\Camt\DTO\OrganisationIdentification`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct OrganisationIdentification {
     /// Last-assigned primary identification value (`Identification::getIdentification()`).
@@ -265,7 +265,7 @@ pub struct OrganisationIdentification {
 }
 
 /// Private individual identification (`Genkgo\Camt\DTO\PrivateIdentification`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct PrivateIdentification {
     /// Summary identification value (`Identification::getIdentification()`).
@@ -300,14 +300,14 @@ pub enum RecordKind {
 
 /// A statement (`Stmt`), report (`Rpt`), or notification (`Ntfctn`)
 /// (`Genkgo\Camt\DTO\Record` / `RecordWithBalances`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Record {
     /// Whether this record came from camt.052 (`Report`), camt.053 (`Statement`), or camt.054 (`Notification`).
     pub kind: RecordKind,
     /// Unique record identifier (`Id`).
     pub id: String,
-    /// Record creation timestamp (`CreDtTm`, optional in `camt.054`).
+    /// Record creation timestamp (`CreDtTm`, optional in .001.08 and in notifications with validation off).
     pub created_on: Option<CamtDateTime>,
     /// Account reported by this record (`Acct`).
     pub account: Account,
@@ -332,7 +332,7 @@ pub struct Record {
 }
 
 /// Account identifier (`Genkgo\Camt\DTO\Account` and subclasses).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Account {
     /// IBAN account (`Genkgo\Camt\DTO\IbanAccount`).
@@ -433,7 +433,7 @@ impl BalanceType {
 }
 
 /// An account balance (`Genkgo\Camt\DTO\Balance`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Balance {
     /// Balance category.
@@ -445,7 +445,7 @@ pub struct Balance {
 }
 
 /// A single account entry (`Genkgo\Camt\DTO\Entry`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Entry {
     /// Zero-based position of this entry within its owning record (`Entry::getIndex()`).
@@ -487,7 +487,7 @@ impl Entry {
 }
 
 /// Bank transaction code (`Genkgo\Camt\DTO\BankTransactionCode`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct BankTransactionCode {
     /// ISO 20022 structured domain code (`Domn`).
@@ -497,7 +497,7 @@ pub struct BankTransactionCode {
 }
 
 /// Structured domain bank transaction code (`Genkgo\Camt\DTO\DomainBankTransactionCode`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct DomainBankTransactionCode {
     /// Domain code (`Domn.Cd`).
@@ -507,7 +507,7 @@ pub struct DomainBankTransactionCode {
 }
 
 /// Domain family and sub-family code (`Genkgo\Camt\DTO\DomainFamilyBankTransactionCode`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct DomainFamilyBankTransactionCode {
     /// Family code (`Fmly.Cd`).
@@ -517,7 +517,7 @@ pub struct DomainFamilyBankTransactionCode {
 }
 
 /// Proprietary bank transaction code (`Genkgo\Camt\DTO\ProprietaryBankTransactionCode`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ProprietaryBankTransactionCode {
     /// Proprietary code (`Prtry.Cd`).
@@ -527,7 +527,7 @@ pub struct ProprietaryBankTransactionCode {
 }
 
 /// Charges container (`Genkgo\Camt\DTO\Charges`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Charges {
     /// Optional total charges and tax amount (`TtlChrgsAndTaxAmt`).
@@ -545,7 +545,7 @@ impl Charges {
 }
 
 /// Individual charge record (`Genkgo\Camt\DTO\ChargesRecord`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ChargesRecord {
     /// Charge amount (`Amt` + `CdtDbtInd`).
@@ -557,7 +557,7 @@ pub struct ChargesRecord {
 }
 
 /// Transaction-level details inside an entry (`Genkgo\Camt\DTO\EntryTransactionDetail`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct EntryTransactionDetail {
     /// Inherited credit/debit indicator from the parent entry (`CdtDbtInd`).
@@ -601,7 +601,7 @@ impl EntryTransactionDetail {
 }
 
 /// Transaction references (`Genkgo\Camt\DTO\Reference`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Reference {
     /// Message ID (`MsgId`).
@@ -637,7 +637,7 @@ pub struct Reference {
 }
 
 /// Proprietary transaction reference (`Genkgo\Camt\DTO\ProprietaryReference`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ProprietaryReference {
     /// Reference type (`Tp`).
@@ -661,7 +661,7 @@ pub enum RelatedPartyRole {
 }
 
 /// Related party (`Genkgo\Camt\DTO\RelatedParty` + `Creditor`/`Debtor`/`Ultimate*`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RelatedParty {
     /// Party role.
@@ -687,7 +687,7 @@ pub enum RelatedAgentRole {
 }
 
 /// Related financial institution agent (`Genkgo\Camt\DTO\RelatedAgent` + `CreditorAgent`/`DebtorAgent`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RelatedAgent {
     /// Agent role.
@@ -699,7 +699,7 @@ pub struct RelatedAgent {
 }
 
 /// Remittance information (`Genkgo\Camt\DTO\RemittanceInformation`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RemittanceInformation {
     /// Legacy summary message: first unstructured block, or first structured creditor reference when no unstructured block exists.
@@ -727,7 +727,7 @@ impl RemittanceInformation {
 }
 
 /// Unstructured remittance block (`Genkgo\Camt\DTO\UnstructuredRemittanceInformation`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct UnstructuredRemittanceInformation {
     /// Free-form remittance text (`Ustrd`).
@@ -735,7 +735,7 @@ pub struct UnstructuredRemittanceInformation {
 }
 
 /// Structured remittance block (`Genkgo\Camt\DTO\StructuredRemittanceInformation`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct StructuredRemittanceInformation {
     /// Creditor reference information (`CdtrRefInf`).
@@ -745,7 +745,7 @@ pub struct StructuredRemittanceInformation {
 }
 
 /// Creditor reference information (`Genkgo\Camt\DTO\CreditorReferenceInformation`).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CreditorReferenceInformation {
     /// Structured payment reference (`Ref`).
@@ -757,7 +757,7 @@ pub struct CreditorReferenceInformation {
 }
 
 /// Related transaction dates (`Genkgo\Camt\DTO\RelatedDates`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RelatedDates {
     /// Acceptance date and time (`AccptncDtTm`).
@@ -765,7 +765,7 @@ pub struct RelatedDates {
 }
 
 /// Return reason and additional details (`Genkgo\Camt\DTO\ReturnInformation`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ReturnInformation {
     /// ISO 20022 return reason code (`Rsn.Cd`).
@@ -775,7 +775,7 @@ pub struct ReturnInformation {
 }
 
 /// Additional transaction information (`Genkgo\Camt\DTO\AdditionalTransactionInformation`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct AdditionalTransactionInformation {
     /// Text content (`AddtlTxInf`).

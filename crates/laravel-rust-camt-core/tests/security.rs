@@ -453,7 +453,7 @@ fn errors_never_repeat_values_from_the_document() {
         .read_string(&entity)
         .expect_err("entity")
         .to_string();
-    assert!(err.contains("unknown XML entity reference"), "{err}");
+    assert_eq!(err, "malformed CAMT XML");
     assert!(!err.contains(secret), "{err}");
 
     let date = minimal_camt053("").replacen("2026-06-15T10:00:00+00:00</CreDtTm>", "1985-02-30</CreDtTm>", 1);
@@ -615,7 +615,7 @@ fn accepts_the_two_timestamps_xml_schema_allows_beyond_the_ranges() {
     // as PHP's date parser places them.
     let leap = decoder.decode("2026-06-30T23:59:60Z").expect("leap second");
     assert_eq!(leap.to_rfc3339(), "2026-07-01T00:00:00+00:00");
-    // XML Schema allows the leap second at any minute, and so does PHP.
+    // PHP allows the leap second at any minute.
     let noon = decoder
         .decode("2026-06-15T12:34:60+01:00")
         .expect("leap second at noon");
@@ -828,4 +828,127 @@ fn refuses_what_is_not_well_formed_xml() {
         let read = reader().read_string(&read);
         assert!(read.is_ok(), "read: {:?}", read.err().map(|e| e.to_string()));
     }
+}
+
+#[test]
+fn declared_encoding_and_limits() {
+    let doc = minimal_camt053("");
+    let latin = doc
+        .replace("encoding=\"UTF-8\"", "encoding = 'iso-8859-1'")
+        .replace("MSG-SEC-01", "caf@")
+        .bytes()
+        .map(|b| if b == b'@' { 0xe9 } else { b })
+        .collect::<Vec<_>>();
+    for max_xml_bytes in [latin.len() - 1, latin.len(), latin.len() + 1] {
+        let limits = ParserLimits::default().with_max_xml_bytes(max_xml_bytes);
+        let result = Reader::new(Config::default().with_limits(limits)).read_bytes(&latin);
+        if max_xml_bytes <= latin.len() {
+            assert!(matches!(result, Err(CamtError::LimitExceeded { .. })));
+        } else {
+            assert_eq!(result.unwrap().group_header.message_id, "café");
+        }
+    }
+    let text = "A\u{85}B\u{2028}C";
+    let v11 = doc
+        .replace("version=\"1.0\"", "version = '1.1'")
+        .replace("MSG-SEC-01", text);
+    assert_eq!(
+        Reader::default()
+            .read_string(&v11)
+            .unwrap()
+            .group_header
+            .message_id,
+        text
+    );
+    for bad in [
+        doc.replace("UTF-8", "unknown"),
+        format!("<!DOCTYPE x>{doc}"),
+        format!("{doc}<"),
+    ] {
+        assert_eq!(
+            Reader::default().read_string(&bad).unwrap_err().to_string(),
+            "malformed CAMT XML"
+        );
+    }
+}
+
+#[test]
+fn local_registrations_and_debug() {
+    let mut config = Config::default();
+    config.add_currency("zzz", 3).unwrap();
+    config.add_iban_country("zz", "aaaannnnnnnn").unwrap();
+    assert!(config.add_currency("EUR", 3).is_err());
+    assert!(config.add_iban_country("ZZ", "aaaannnnnnnx").is_err());
+    assert!(config.parse_iban(&synthetic_iban("ZZ", "000000000000")).is_err());
+    let raw = synthetic_iban("ZZ", "TEST00000000");
+    let doc = minimal_camt053("").replace("EUR", "ZZZ").replace(
+        "<Othr><Id>EXAMPLE-SEC</Id></Othr>",
+        &format!("<IBAN>{raw}</IBAN>"),
+    );
+    let msg = Reader::new(config).read_string(&doc).unwrap();
+    let rec = &msg.records[0];
+    let money = &rec.balances[0].amount;
+    assert_eq!(money.amount(), 100_000);
+    assert!(Config::default().parse_iban(&raw).is_err());
+    assert!(Money::from_decimal("1", "ZZZ", None).is_err());
+    assert_eq!(format!("{msg:#?}"), "Message { … }");
+    assert_eq!(format!("{rec:?}"), "Record { … }");
+    assert_eq!(format!("{:?}", rec.account), "Account { … }");
+    assert_eq!(format!("{money:?}"), "Money { … }");
+}
+
+#[test]
+fn header_schema() {
+    let doc = minimal_camt053("");
+    let original = "2026-06-15T10:00:00+00:00";
+    let mut strict = Reader::default();
+    let mut relaxed = Reader::new(Config::default().with_xsd_validation(false));
+    for bad in [
+        doc.replace("MSG-SEC-01", &"é".repeat(36)),
+        doc.replace("</GrpHdr>", "<MsgId>extra</MsgId></GrpHdr>"),
+        doc.replace("<MsgId>", "<MsgRcpt/><MsgId>"),
+        doc.replace("<Bal>", "<CpyDplctInd>OTHER</CpyDplctInd><Bal>"),
+    ] {
+        assert!(strict.read_string(&bad).is_err());
+        relaxed.read_string(&bad).unwrap();
+    }
+    strict
+        .read_string(&doc.replace("MSG-SEC-01", &"é".repeat(35)))
+        .unwrap();
+    for date in [
+        "2026-06-15",
+        "2026-06-15t10:00:00Z",
+        "2026-06-15T10:00:00z",
+        "2026-06-15T10:00:00+1400",
+        "2026-06-15T10:00:00+14:01",
+        "2026-06-15T23:59:60Z",
+        "2026-06-15T24:00:00.01Z",
+    ] {
+        let bad = doc.replacen(original, date, 1);
+        assert!(strict.read_string(&bad).is_err());
+        relaxed.read_string(&bad).unwrap();
+    }
+    strict
+        .read_string(&doc.replacen(original, " 2026-06-15T24:00:00.000-14:00 ", 1))
+        .unwrap();
+}
+
+#[test]
+fn xml_decimal_sign_and_optional_record_time() {
+    let doc = minimal_camt053("")
+        .replace("camt.053.001.02", "camt.053.001.08")
+        .replace(
+            "      <CreDtTm>2026-06-15T10:00:00+00:00</CreDtTm>\n      <Acct>",
+            "      <Acct>",
+        );
+    let msg = Reader::default()
+        .read_string(&doc.replace(">100.00<", ">+100.00<"))
+        .unwrap();
+    assert_eq!(msg.records[0].balances[0].amount.amount(), 10_000);
+    assert!(msg.records[0].created_on.is_none());
+    assert!(
+        Reader::default()
+            .read_string(&doc.replace(">100.00<", ">+-100.00<"))
+            .is_err()
+    );
 }

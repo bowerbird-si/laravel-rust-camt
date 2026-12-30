@@ -6,15 +6,19 @@
 //! A validation error names the element and the rule. It never repeats a value from the
 //! document: not the currency code, the indicator or the date that failed.
 
-use crate::currency::iso_currency_subunit;
+use crate::config::Config;
 use crate::datetime::DateDecoder;
 use crate::error::CamtError;
 use crate::format::{MessageFormat, MessageKind};
-use crate::money::Money;
+use crate::money::CreditDebitIndicator;
 use crate::xml_tree::XmlElement;
 
 /// Validates the parsed XML tree against structural ISO 20022 rules for `format`.
-pub(crate) fn validate_document(doc: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
+pub(crate) fn validate_document(
+    config: &Config,
+    doc: &XmlElement,
+    format: MessageFormat,
+) -> Result<(), CamtError> {
     if doc.name != "Document" {
         return Err(CamtError::SchemaValidation(format!(
             "expected root element <Document>, found <{}>",
@@ -31,10 +35,10 @@ pub(crate) fn validate_document(doc: &XmlElement, format: MessageFormat) -> Resu
     }
 
     let root = &doc.children[0];
-    validate_root(root, format)
+    validate_root(config, root, format)
 }
 
-fn validate_root(root: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
+fn validate_root(config: &Config, root: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
     let record_tag = match format.kind() {
         MessageKind::Camt052 => "Rpt",
         MessageKind::Camt053 => "Stmt",
@@ -60,7 +64,7 @@ fn validate_root(root: &XmlElement, format: MessageFormat) -> Result<(), CamtErr
     let mut record_count = 0usize;
     for rec in root.children_named(record_tag) {
         record_count += 1;
-        validate_record(rec, format)?;
+        validate_record(config, rec, format)?;
     }
     if record_count == 0 {
         return Err(CamtError::SchemaValidation(format!(
@@ -91,13 +95,27 @@ fn validate_group_header(grp_hdr: &XmlElement, format: MessageFormat) -> Result<
         ],
         _ => &["MsgId", "CreDtTm", "MsgRcpt", "MsgPgntn", "AddtlInf"],
     };
-    check_allowed_children(grp_hdr, allowed, "GrpHdr")?;
+    // Every GroupHeader sequence has singleton children in this order.
+    let mut remaining = allowed.iter();
+    for child in &grp_hdr.children {
+        if !remaining.any(|name| *name == child.name) {
+            return Err(CamtError::SchemaValidation("invalid GrpHdr sequence".to_owned()));
+        }
+        let max = match child.name.as_str() {
+            "MsgId" => 35,
+            "AddtlInf" => 500,
+            _ => continue,
+        };
+        if !(1..=max).contains(&child.text.chars().count()) {
+            return Err(CamtError::SchemaValidation(
+                "invalid GrpHdr text length".to_owned(),
+            ));
+        }
+    }
 
     require_non_empty_text(grp_hdr, "MsgId", "GrpHdr")?;
     let cre = require_non_empty_text(grp_hdr, "CreDtTm", "GrpHdr")?;
-    DateDecoder::new()
-        .decode(cre)
-        .map_err(|e| CamtError::SchemaValidation(format!("GrpHdr.CreDtTm: {e}")))?;
+    schema_date(cre, true, "GrpHdr.CreDtTm")?;
 
     if let Some(pg) = grp_hdr.child("MsgPgntn") {
         validate_pagination(pg, "MsgPgntn")?;
@@ -107,9 +125,7 @@ fn validate_group_header(grp_hdr: &XmlElement, format: MessageFormat) -> Result<
         check_allowed_children(q, &["MsgId", "MsgNmId", "CreDtTm"], "OrgnlBizQry")?;
         require_non_empty_text(q, "MsgId", "OrgnlBizQry")?;
         if let Some(dt) = q.child_text("CreDtTm") {
-            DateDecoder::new()
-                .decode(dt)
-                .map_err(|e| CamtError::SchemaValidation(format!("OrgnlBizQry.CreDtTm: {e}")))?;
+            schema_date(dt, true, "OrgnlBizQry.CreDtTm")?;
         }
     }
 
@@ -126,7 +142,10 @@ fn validate_pagination(pg: &XmlElement, ctx: &str) -> Result<(), CamtError> {
         )));
     }
     let last = require_non_empty_text(pg, "LastPgInd", ctx)?;
-    if !matches!(last, "true" | "false" | "1" | "0") {
+    if !matches!(
+        last.trim_matches([' ', '\t', '\r', '\n']),
+        "true" | "false" | "1" | "0"
+    ) {
         return Err(CamtError::SchemaValidation(format!(
             "{ctx}.LastPgInd must be a boolean"
         )));
@@ -134,7 +153,7 @@ fn validate_pagination(pg: &XmlElement, ctx: &str) -> Result<(), CamtError> {
     Ok(())
 }
 
-fn validate_record(rec: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
+fn validate_record(config: &Config, rec: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
     let ctx = rec.name.as_str();
     let allowed: &[&str] = match format.kind() {
         MessageKind::Camt052 => &[
@@ -195,16 +214,19 @@ fn validate_record(rec: &XmlElement, format: MessageFormat) -> Result<(), CamtEr
 
     require_non_empty_text(rec, "Id", ctx)?;
 
-    // In camt.054 v08, CreDtTm is optional; in camt.052/053 and earlier camt.054 it is required.
+    // CreDtTm is optional in all three .001.08 versions.
     let cre_optional = matches!(
         format,
         MessageFormat::Camt054V08 | MessageFormat::Camt052V08 | MessageFormat::Camt053V08
     );
+    if let Some(code) = rec.child_text("CpyDplctInd")
+        && !matches!(code, "COPY" | "CODU" | "DUPL")
+    {
+        return Err(CamtError::SchemaValidation("invalid CpyDplctInd".to_owned()));
+    }
     match rec.child("CreDtTm") {
         Some(el) => {
-            DateDecoder::new()
-                .decode(&el.text)
-                .map_err(|e| CamtError::SchemaValidation(format!("{ctx}.CreDtTm: {e}")))?;
+            schema_date(&el.text, true, &format!("{ctx}.CreDtTm"))?;
         }
         None if !cre_optional => {
             return Err(CamtError::SchemaValidation(format!(
@@ -240,20 +262,16 @@ fn validate_record(rec: &XmlElement, format: MessageFormat) -> Result<(), CamtEr
         check_allowed_children(fr_to, &["FrDtTm", "ToDtTm"], "FrToDt")?;
         let fr = require_non_empty_text(fr_to, "FrDtTm", "FrToDt")?;
         let to = require_non_empty_text(fr_to, "ToDtTm", "FrToDt")?;
-        DateDecoder::new()
-            .decode(fr)
-            .map_err(|e| CamtError::SchemaValidation(format!("FrToDt.FrDtTm: {e}")))?;
-        DateDecoder::new()
-            .decode(to)
-            .map_err(|e| CamtError::SchemaValidation(format!("FrToDt.ToDtTm: {e}")))?;
+        schema_date(fr, true, "FrToDt.FrDtTm")?;
+        schema_date(to, true, "FrToDt.ToDtTm")?;
     }
 
     for bal in rec.children_named("Bal") {
-        validate_balance(bal, format)?;
+        validate_balance(config, bal, format)?;
     }
 
     for entry in rec.children_named("Ntry") {
-        validate_entry(entry, format)?;
+        validate_entry(config, entry, format)?;
     }
 
     Ok(())
@@ -279,7 +297,7 @@ fn validate_account(acct: &XmlElement, format: MessageFormat, ctx: &str) -> Resu
     Ok(())
 }
 
-fn validate_balance(bal: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
+fn validate_balance(config: &Config, bal: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
     let tp = bal
         .child("Tp")
         .ok_or_else(|| CamtError::SchemaValidation("missing required <Tp> in <Bal>".to_owned()))?;
@@ -301,7 +319,7 @@ fn validate_balance(bal: &XmlElement, format: MessageFormat) -> Result<(), CamtE
         }
     }
 
-    validate_amount_element(bal, "Amt", "Bal")?;
+    validate_amount_element(config, bal, "Amt", "Bal")?;
     validate_cdt_dbt_ind(bal, "Bal")?;
 
     let dt = bal
@@ -311,8 +329,8 @@ fn validate_balance(bal: &XmlElement, format: MessageFormat) -> Result<(), CamtE
     Ok(())
 }
 
-fn validate_entry(entry: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
-    validate_amount_element(entry, "Amt", "Ntry")?;
+fn validate_entry(config: &Config, entry: &XmlElement, format: MessageFormat) -> Result<(), CamtError> {
+    validate_amount_element(config, entry, "Amt", "Ntry")?;
     validate_cdt_dbt_ind(entry, "Ntry")?;
 
     if format == MessageFormat::Camt052V01 && entry.child("NtryDtls").is_some() {
@@ -391,20 +409,29 @@ fn validate_entry(entry: &XmlElement, format: MessageFormat) -> Result<(), CamtE
     Ok(())
 }
 
-fn validate_amount_element(parent: &XmlElement, tag: &str, ctx: &str) -> Result<(), CamtError> {
+fn validate_amount_element(
+    config: &Config,
+    parent: &XmlElement,
+    tag: &str,
+    ctx: &str,
+) -> Result<(), CamtError> {
     let amt = parent
         .child(tag)
         .ok_or_else(|| CamtError::SchemaValidation(format!("missing required <{tag}> in <{ctx}>")))?;
     let ccy = amt.attr("Ccy").ok_or_else(|| {
         CamtError::SchemaValidation(format!("missing required Ccy attribute on {ctx}.<{tag}>"))
     })?;
-    if iso_currency_subunit(&ccy.to_ascii_uppercase()).is_none() {
-        return Err(CamtError::SchemaValidation(format!(
-            "currency code on {ctx}.<{tag}> is not an ISO 4217 currency"
-        )));
-    }
-    Money::from_decimal(&amt.text, ccy, None)
-        .map_err(|_| CamtError::SchemaValidation(format!("{ctx}.<{tag}> is not a valid amount")))?;
+    let indicator = parent
+        .child_text("CdtDbtInd")
+        .and_then(CreditDebitIndicator::from_code);
+    config
+        .xml_money(&amt.text, ccy, indicator)
+        .map_err(|err| match err {
+            CamtError::UnknownCurrency(_) => CamtError::SchemaValidation(format!(
+                "currency code on {ctx}.<{tag}> is not an ISO 4217 currency"
+            )),
+            _ => CamtError::SchemaValidation(format!("{ctx}.<{tag}> is not a valid amount")),
+        })?;
     Ok(())
 }
 
@@ -424,9 +451,7 @@ fn validate_date_choice(el: &XmlElement, ctx: &str) -> Result<(), CamtError> {
         .filter(|s| !s.is_empty())
         .or_else(|| el.child_text("DtTm").filter(|s| !s.is_empty()))
         .ok_or_else(|| CamtError::SchemaValidation(format!("{ctx} requires <Dt> or <DtTm>")))?;
-    DateDecoder::new()
-        .decode(val)
-        .map_err(|e| CamtError::SchemaValidation(format!("{ctx}: {e}")))?;
+    schema_date(val, el.child_text("Dt").is_none_or(str::is_empty), ctx)?;
     Ok(())
 }
 
@@ -453,6 +478,42 @@ fn check_allowed_children(parent: &XmlElement, allowed: &[&str], ctx: &str) -> R
                 crate::error::echo(&child.name)
             )));
         }
+    }
+    Ok(())
+}
+
+// Additional lexical constraints on the ISO subset understood by DateDecoder.
+// Check the original digits before the decoder carries hour 24 or second 60.
+fn schema_date(raw: &str, datetime: bool, ctx: &str) -> Result<(), CamtError> {
+    DateDecoder::new()
+        .decode(raw)
+        .map_err(|e| CamtError::SchemaValidation(format!("{ctx}: {e}")))?;
+    let bad = || CamtError::SchemaValidation(format!("{ctx}: invalid ISO date or date-time"));
+    let s = raw.trim_matches([' ', '\t', '\r', '\n']);
+    let mut tail = s.get(10..).ok_or_else(bad)?;
+    if datetime {
+        let clock = tail.get(..9).ok_or_else(bad)?;
+        if !clock.starts_with('T') || clock.ends_with(":60") {
+            return Err(bad());
+        }
+        tail = &tail[9..];
+        let fraction = if let Some(digits) = tail.strip_prefix('.') {
+            tail = digits.trim_start_matches(|c: char| c.is_ascii_digit());
+            &digits[..digits.len() - tail.len()]
+        } else {
+            ""
+        };
+        if clock.starts_with("T24") && (clock != "T24:00:00" || fraction.bytes().any(|b| b != b'0')) {
+            return Err(bad());
+        }
+    }
+    if !matches!(tail, "" | "Z")
+        && !(tail.len() == 6
+            && matches!(tail.as_bytes()[0], b'+' | b'-')
+            && tail.as_bytes()[3] == b':'
+            && &tail.as_bytes()[1..] <= b"14:00")
+    {
+        return Err(bad());
     }
     Ok(())
 }

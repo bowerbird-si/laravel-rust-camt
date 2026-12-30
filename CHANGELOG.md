@@ -6,6 +6,25 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+Requires `laravel-rust` 0.7.
+
+### Added
+
+- Register extra currencies and IBAN countries per reader.
+- Read a leading plus on XML amounts and allow a missing record creation time in .001.08.
+
+### Changed
+
+- **Breaking:** the reader honors declared ISO-8859-1 and US-ASCII and refuses unsupported encodings. XML syntax failures display `malformed CAMT XML`.
+- **Breaking:** strict mode checks group header order, counts and text lengths, copy codes and ISO date syntax on creation times, periods, balances and entries.
+- **Breaking:** `Debug` shows the type and an ellipsis for parsed models, amounts, dates and IBANs.
+
+### Migration from 0.2
+
+Update the crate requirement from `"0.2"` to `"0.3"`.
+Match `CamtError::Xml(_)` instead of parsing the error text. Use `Config::disable_xsd_validation()` for nonstandard feeds.
+Read individual fields explicitly when you need their values.
+
 ## [0.2.0] - 2026-12-27
 
 Requires `laravel-rust` 0.7 (was 0.5).

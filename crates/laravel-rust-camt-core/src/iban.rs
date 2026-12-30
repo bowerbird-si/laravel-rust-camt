@@ -11,7 +11,7 @@ use crate::error::CamtError;
 ///
 /// Provenance: the SWIFT IBAN Registry as shipped in `jschaedl/iban-validation` v3.1.0
 /// (`Resource/iban_registry.php`, registry release 202609r103), MIT licensed; see `NOTICE`.
-const IBAN_REGISTRY: &[(&str, usize, &str)] = &[
+pub(crate) const IBAN_REGISTRY: &[(&str, usize, &str)] = &[
     ("AD", 24, "4!n4!n12!c"),
     ("AE", 23, "3!n16!n"),
     ("AL", 28, "8!n16!c"),
@@ -179,7 +179,7 @@ fn iban_mod97(bytes: &[u8]) -> Option<u32> {
 /// A validated, normalised ISO 13616 International Bank Account Number (IBAN).
 ///
 /// Mirrors `Genkgo\Camt\Iban` in PHP `genkgo/camt`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Iban {
     normalized: String,
 }
@@ -196,6 +196,10 @@ impl Iban {
     /// Returns [`CamtError::InvalidIban`] if the country is not in the ISO 13616 registry,
     /// the length or BBAN character classes do not match, or the mod-97 checksum is invalid.
     pub fn parse(raw: &str) -> Result<Self, CamtError> {
+        Self::parse_with(raw, None)
+    }
+
+    pub(crate) fn parse_with(raw: &str, config: Option<&crate::Config>) -> Result<Self, CamtError> {
         let normalized = normalize_iban(raw);
         let bytes = normalized.as_bytes();
         if bytes.len() < 15 || bytes.len() > 34 {
@@ -209,10 +213,20 @@ impl Iban {
             return Err(CamtError::InvalidIban);
         }
         let country = &normalized[0..2];
-        let idx = IBAN_REGISTRY
+        let (expected_len, bban_spec) = IBAN_REGISTRY
             .binary_search_by_key(&country, |&(cc, _, _)| cc)
-            .map_err(|_| CamtError::InvalidIban)?;
-        let (_, expected_len, bban_spec) = IBAN_REGISTRY[idx];
+            .ok()
+            .map(|idx| {
+                let (_, len, spec) = IBAN_REGISTRY[idx];
+                (len, spec)
+            })
+            .or_else(|| {
+                config?
+                    .countries
+                    .get(country)
+                    .map(|spec| (4 + spec.len() / 3, spec.as_str()))
+            })
+            .ok_or(CamtError::InvalidIban)?;
         if bytes.len() != expected_len {
             return Err(CamtError::InvalidIban);
         }

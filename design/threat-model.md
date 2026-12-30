@@ -125,4 +125,8 @@ Exceeding any limit returns `CamtError::LimitExceeded { limit, max }`.
     `tests/security.rs::multibyte_input_never_panics_in_the_date_decoder` pins it.
   - Three `cargo-fuzz` targets (`parse_camt`, `parse_iban`, `parse_money_and_date`) with committed
     synthetic corpora exercise the untrusted parsers on arbitrary byte streams.
-  - The models derive `Debug`, which prints every field; the docs tell applications not to log it.
+  - Model `Debug` implementations show the type and an ellipsis. Explicit fields and display strings still contain statement data.
+
+## Reader configuration
+
+The reader accepts UTF-8 by default and declared US-ASCII or ISO-8859-1. The input and the converted UTF-8 document must each fit the byte limit. Additional currencies and BBAN patterns belong to one reader. They cannot replace built-in codes. Account checks still include the checksum.

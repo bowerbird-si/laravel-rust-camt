@@ -208,6 +208,7 @@ pub(crate) fn parse_xml(bytes: &[u8], limits: &ParserLimits) -> Result<XmlElemen
 
     // One byte order mark may open the document. A second one is content before the root, which
     // libxml2 refuses for PHP; quick-xml would drop it as silently as it drops the first.
+    let bom = bytes.starts_with(&[0xEF, 0xBB, 0xBF]);
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
         return Err(CamtError::Xml(
@@ -218,10 +219,9 @@ pub(crate) fn parse_xml(bytes: &[u8], limits: &ParserLimits) -> Result<XmlElemen
         return Err(CamtError::EmptyDocument);
     }
 
-    let xml_str =
-        std::str::from_utf8(bytes).map_err(|_| CamtError::Xml("document is not valid UTF-8".to_owned()))?;
+    let xml_str = crate::encoding::decode(bytes, bom, limits.max_xml_bytes)?;
 
-    let mut reader = XmlReader::from_str(xml_str);
+    let mut reader = XmlReader::from_str(&xml_str);
     reader.config_mut().check_end_names = true;
     reader.config_mut().expand_empty_elements = false;
 

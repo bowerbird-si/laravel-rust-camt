@@ -54,7 +54,7 @@ A variable that is absent leaves its default. One that is set to a value its typ
 | Variant | Trigger | Caller action |
 | --- | --- | --- |
 | `CamtError::EmptyDocument` | Empty string/bytes or whitespace-only input | Reject upload as empty (HTTP 422) |
-| `CamtError::Xml(String)` | Malformed XML, non-UTF-8 bytes, multiple roots, `<!DOCTYPE ...>`, or unknown/custom entity | Reject untrusted payload (HTTP 422); log structural reason |
+| `CamtError::Xml(String)` | Malformed XML, unsupported encoding, multiple roots, `<!DOCTYPE ...>`, or unknown/custom entity | Reject untrusted payload (HTTP 422); inspect the error variant |
 | `CamtError::UnsupportedFormat { xmlns }` | `<Document xmlns="...">` does not match any format in `Config` | Check configured formats or reject unsupported bank export (HTTP 415/422) |
 | `CamtError::SchemaValidation(String)` | Structural ISO 20022 validation failed while `xsd_validation` is enabled | Inspect bank export or retry with `disable_xsd_validation()` only if the bank quirk is understood |
 | `CamtError::InvalidMessage(String)` | Missing required container (`GrpHdr`, `Acct`, `Amt`) or empty date string | Reject malformed message |

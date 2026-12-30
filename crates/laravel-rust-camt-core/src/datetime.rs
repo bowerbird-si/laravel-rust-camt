@@ -8,7 +8,7 @@ use crate::error::CamtError;
 ///
 /// Mirrors PHP's `DateTimeImmutable` values produced by `Genkgo\Camt\Decoder\Date`
 /// without exposing a third-party date crate in the public API.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CamtDateTime {
     year: i32,
     month: u8,
@@ -264,7 +264,7 @@ fn parse_iso8601(input: &str) -> Result<CamtDateTime, CamtError> {
     CamtDateTime::new(year, month, day, hour, minute, second, nanosecond, offset)
 }
 
-/// Places the leap second (`:60`, at any minute) and the hour `24` that XML Schema allows at the
+/// Places the leap second (`:60`, at any minute) and the hour `24` that PHP accepts at the
 /// moment they name, as PHP's date parser does: `12:34:60` is the first second of `12:35` and
 /// `24:00:00` the midnight that starts the next day. PHP reads an hour up to 24, a minute up to 59
 /// and a second up to 60, whatever the other fields hold (`24:30:00` and `12:34:60` are times;
