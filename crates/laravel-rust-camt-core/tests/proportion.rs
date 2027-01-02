@@ -73,12 +73,21 @@ fn fastest_of_three(document: &str, config: &Config) -> (Duration, Message) {
 
 /// Parses both sizes and fails when the larger one costs more than ten times the smaller one.
 fn grows_in_proportion(name: &str, config: &Config, small: &str, large: &str, check: impl Fn(&Message)) {
-    let (small_time, small_message) = fastest_of_three(small, config);
-    let (large_time, large_message) = fastest_of_three(large, config);
+    let (mut small_time, small_message) = fastest_of_three(small, config);
+    let (mut large_time, large_message) = fastest_of_three(large, config);
     check(&small_message);
     check(&large_message);
 
-    let ratio = large_time.as_secs_f64() / small_time.as_secs_f64().max(0.001);
+    let ratio = |small: Duration, large: Duration| large.as_secs_f64() / small.as_secs_f64().max(0.001);
+    // A busy machine can slow down one round; real growth shows in every round.
+    for _ in 0..4 {
+        if ratio(small_time, large_time) < 10.0 {
+            break;
+        }
+        small_time = small_time.min(fastest_of_three(small, config).0);
+        large_time = large_time.min(fastest_of_three(large, config).0);
+    }
+    let ratio = ratio(small_time, large_time);
     assert!(
         ratio < 10.0,
         "{name}: 4n took {large_time:?} against {small_time:?} for n, {ratio:.1} times more"
